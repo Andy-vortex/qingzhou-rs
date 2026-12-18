@@ -1,0 +1,31 @@
+{
+  "args": [
+    {
+      "enabled": true
+    },
+    {
+      "enabled": false
+    }
+  ],
+  "name": "qz_set_autostart",
+  "refused_args": [],
+  "rejects": [
+    {
+      "code": "save_failed",
+      "message": "没能修改开机启动设置，请稍后再试。",
+      "source": "shell"
+    },
+    {
+      "code": "invalid_request",
+      "message": "现在是以另一个管理员账户的身份打开的，这里改不了你自己账户的开机启动。",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    true,
+    false
+  ],
+  "windows": [
+    "main"
+  ]
+}

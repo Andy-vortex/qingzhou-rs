@@ -1,0 +1,21 @@
+{
+  "args": [
+    {
+      "file_name": "qingzhou-diagnostics-20261216.zip"
+    }
+  ],
+  "name": "qz_reveal_download",
+  "refused_args": [],
+  "rejects": [
+    {
+      "code": "invalid_request",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    null
+  ],
+  "windows": [
+    "main"
+  ]
+}

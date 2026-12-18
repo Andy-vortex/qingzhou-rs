@@ -1,0 +1,10 @@
+{
+  "name": "qz:event",
+  "payloads": [
+    {
+      "lines": [],
+      "type": "core_log"
+    }
+  ],
+  "window": "main"
+}

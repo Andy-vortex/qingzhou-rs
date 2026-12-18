@@ -1,0 +1,72 @@
+{
+  "name": "qz:toast",
+  "payloads": [
+    {
+      "at": 1797400000000,
+      "auto_hide_ms": 5000,
+      "id": 1,
+      "level": "info",
+      "message": "服务写好的原文。",
+      "pending": 0,
+      "primary": null,
+      "secondary": null,
+      "title": "测试提醒"
+    },
+    {
+      "at": null,
+      "auto_hide_ms": 5000,
+      "id": 2,
+      "level": "ok",
+      "message": "服务写好的原文。",
+      "pending": 0,
+      "primary": null,
+      "secondary": null,
+      "title": "测试提醒"
+    },
+    {
+      "at": 1797400000000,
+      "auto_hide_ms": 8000,
+      "id": 3,
+      "level": "warn",
+      "message": "服务写好的原文。",
+      "pending": 0,
+      "primary": "打开轻舟",
+      "secondary": null,
+      "title": "测试提醒"
+    },
+    {
+      "at": null,
+      "auto_hide_ms": null,
+      "id": 4,
+      "level": "danger",
+      "message": "服务写好的原文。",
+      "pending": 0,
+      "primary": "立即重连",
+      "secondary": "切换到“备用”",
+      "title": "测试提醒"
+    },
+    {
+      "at": 1797400000000,
+      "auto_hide_ms": null,
+      "id": 9,
+      "level": "danger",
+      "message": "服务写好的原文。",
+      "pending": 0,
+      "primary": "立即重连",
+      "secondary": "打开轻舟",
+      "title": "测试提醒"
+    },
+    {
+      "at": 1797400000000,
+      "auto_hide_ms": null,
+      "id": 10,
+      "level": "danger",
+      "message": "服务写好的原文。",
+      "pending": 2,
+      "primary": "立即重连",
+      "secondary": "打开轻舟",
+      "title": "测试提醒"
+    }
+  ],
+  "window": "toast"
+}

@@ -1,0 +1,2106 @@
+{
+  "format": "qingzhou-golden/1",
+  "category": "policy",
+  "generator": "previous-generation C# implementation (Qingzhou.Core), real code paths, no hand-written expectations",
+  "notes": [
+    "constants: the values the generator and validator share (domain lists, CIDRs, tags, rule-set file names as Path.Combine(\"\", name) gives them, messages compared verbatim).",
+    "Each other entry is a table of {input, output} for one pure function, computed by calling it.",
+    "Paths use the placeholder drive X: (and D:\\Tools for the 'install named agent' case); only their shape matters.",
+    "HttpProbeTransport.Outcome lists every SocketError member (aliases with the same value are listed once, by first name)."
+  ],
+  "case_count": 18,
+  "cases": [
+    {
+      "name": "constants",
+      "note": null,
+      "cases": {
+        "exit_ids": {
+          "all_in_order": [
+            "northwind",
+            "home",
+            "home-tcp"
+          ],
+          "home_lines": [
+            "home",
+            "home-tcp"
+          ]
+        },
+        "display_order": [
+          "home",
+          "home-tcp",
+          "northwind"
+        ],
+        "default_names": {
+          "northwind": "Northwind 固定 IP",
+          "home": "翠湖小站",
+          "home-tcp": "翠湖小站 · TCP",
+          "other": "other"
+        },
+        "config_builder": {
+          "selector_tag": "exit",
+          "direct_tag": "direct",
+          "tun_tag": "tun-in",
+          "remote_dns_tag": "dns-remote",
+          "mainland_dns_tag": "dns-cn",
+          "mainland_dns_server": "223.5.5.5",
+          "mainland_dns_name": "dns.alidns.com",
+          "remote_dns_server": "1.1.1.1",
+          "tls_layer_suffix": "-tls",
+          "tun_addresses": [
+            "172.30.0.1/30",
+            "fdfe:dcba:9876::1/126"
+          ],
+          "tun_stack": "mixed",
+          "tun_udp_timeout": "1m",
+          "tun_udp_nat_max": 4096,
+          "default_tun_interface_name": "NorthwindSplit",
+          "default_log_level": "info",
+          "rule_sets_in_order": [
+            {
+              "tag": "force-exit",
+              "type": "inline",
+              "file_name": null
+            },
+            {
+              "tag": "cn-extra",
+              "type": "inline",
+              "file_name": null
+            },
+            {
+              "tag": "geoip-cn",
+              "type": "local",
+              "file_name": "geoip-cn.srs"
+            },
+            {
+              "tag": "geosite-cn",
+              "type": "local",
+              "file_name": "geosite-cn.srs"
+            }
+          ]
+        },
+        "domain_policy": {
+          "probe_host": "probe.qingzhou.internal",
+          "probe_answer": "192.0.2.53",
+          "force_exit": [
+            "google.com",
+            "googleapis.com",
+            "gstatic.com",
+            "googleusercontent.com",
+            "gvt1.com",
+            "gvt2.com",
+            "ggpht.com",
+            "pki.goog",
+            "recaptcha.net",
+            "doubleclick.net",
+            "googleadservices.com",
+            "googlesyndication.com",
+            "googletagmanager.com",
+            "google-analytics.com",
+            "youtube.com",
+            "ytimg.com",
+            "openai.com",
+            "chatgpt.com",
+            "oaistatic.com",
+            "oaiusercontent.com",
+            "anthropic.com",
+            "claude.ai",
+            "claude.com",
+            "icloud.com",
+            "icloud-content.com",
+            "apple-cloudkit.com",
+            "me.com",
+            "raw.githubusercontent.com"
+          ],
+          "mainland_encrypted_dns": [
+            "223.5.5.5",
+            "223.6.6.6",
+            "119.29.29.29",
+            "119.28.28.28",
+            "1.12.12.12",
+            "120.53.53.53",
+            "180.76.76.76"
+          ],
+          "mainland_encrypted_dns_v6": [
+            "2400:3200::1",
+            "2400:3200:baba::1",
+            "2402:4e00::",
+            "2400:da00::6666"
+          ],
+          "mainland_encrypted_dns_cidrs": [
+            "223.5.5.5/32",
+            "223.6.6.6/32",
+            "119.29.29.29/32",
+            "119.28.28.28/32",
+            "1.12.12.12/32",
+            "120.53.53.53/32",
+            "180.76.76.76/32",
+            "2400:3200::1/128",
+            "2400:3200:baba::1/128",
+            "2402:4e00::/128",
+            "2400:da00::6666/128"
+          ],
+          "cn_extra_cidrs": [
+            "8.128.4.0/22",
+            "8.128.32.0/19",
+            "8.128.64.0/19",
+            "8.128.96.0/20",
+            "8.129.0.0/16",
+            "8.130.0.0/15",
+            "8.132.0.0/14",
+            "8.136.0.0/13",
+            "8.144.0.0/14",
+            "8.148.0.0/19",
+            "8.148.36.0/22",
+            "8.148.41.0/24",
+            "8.148.43.0/24",
+            "8.148.64.0/18",
+            "8.148.128.0/17",
+            "8.149.0.0/16",
+            "8.150.0.0/19",
+            "8.150.32.0/21",
+            "8.150.64.0/23",
+            "8.152.0.0/13",
+            "8.160.0.0/15",
+            "8.162.0.0/17",
+            "8.163.0.0/16",
+            "8.164.0.0/14",
+            "8.168.0.0/15",
+            "8.176.0.0/17",
+            "8.176.128.0/19"
+          ],
+          "alibaba_cloud_international": "8.208.0.0/12",
+          "awesun_binaries": [
+            "AweSun.exe",
+            "agent\\AweSun.exe",
+            "flutter\\AweSun.exe",
+            "awesun_guard\\64\\awesun_guard.exe"
+          ],
+          "awesun_names": [
+            "AweSun.exe",
+            "awesun_guard.exe"
+          ],
+          "max_direct_programs": 32,
+          "never_direct": [
+            "Qingzhou.exe",
+            "sing-box.exe"
+          ],
+          "awesun_never_direct": [
+            "awesun-mcp-server.exe",
+            "ssh.exe",
+            "rdp.exe"
+          ],
+          "shared_hosts": [
+            "svchost.exe",
+            "dllhost.exe",
+            "rundll32.exe",
+            "msedgewebview2.exe",
+            "conhost.exe",
+            "explorer.exe",
+            "cmd.exe",
+            "powershell.exe",
+            "pwsh.exe",
+            "python.exe",
+            "pythonw.exe",
+            "wscript.exe",
+            "cscript.exe",
+            "mshta.exe"
+          ],
+          "message_not_a_program": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+          "message_awesun_part": "不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）",
+          "message_shared_host": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+          "message_in_windows_folder": "不能在 Windows 文件夹（X:\\Windows\\）里"
+        },
+        "ss2022_methods": [
+          "2022-blake3-aes-128-gcm",
+          "2022-blake3-aes-256-gcm",
+          "2022-blake3-chacha20-poly1305"
+        ],
+        "verification_priority": [
+          "EXIT_LEAK",
+          "EXIT_VIA_RELAY",
+          "EXIT_MISMATCH",
+          "DOMAIN_EXIT_MISMATCH",
+          "EXIT_UNREACHABLE",
+          "EXIT_PROBE_FAILED",
+          "CHINA_UNREACHABLE",
+          "SPLIT_BROKEN",
+          "DNS_BYPASS",
+          "HOME_DDNS_CHANGING",
+          "HOME_DDNS_UNVERIFIED",
+          "DOMAIN_PROBE_FAILED",
+          "DNS_PROBE_FAILED"
+        ],
+        "port_usage": {
+          "udp_exhausted_event": 4266,
+          "tcp_exhausted_event": 4231,
+          "ephemeral_start": 49152,
+          "top_count": 8,
+          "unknown": "?",
+          "event_kind": "ports",
+          "data_keys": [
+            "event",
+            "udp",
+            "tcp",
+            "udpRows",
+            "tcpRows",
+            "top",
+            "core",
+            "missing"
+          ],
+          "program_keys": [
+            "program",
+            "udp",
+            "tcp"
+          ],
+          "title_udp": "系统的 UDP 端口用完了，已记下各程序的占用",
+          "title_tcp": "系统的 TCP 端口用完了，已记下各程序的占用",
+          "title_other_4227": "系统的 UDP 端口用完了，已记下各程序的占用",
+          "failed_title": "系统端口用完了，但这次没能记下各程序的占用",
+          "throttle_window_ms": 600000,
+          "layouts": {
+            "udp4": {
+              "row_offset": 4,
+              "row_size": 12,
+              "port_offset": 4,
+              "pid_offset": 8
+            },
+            "udp6": {
+              "row_offset": 4,
+              "row_size": 28,
+              "port_offset": 20,
+              "pid_offset": 24
+            },
+            "tcp4": {
+              "row_offset": 4,
+              "row_size": 24,
+              "port_offset": 8,
+              "pid_offset": 20
+            },
+            "tcp6": {
+              "row_offset": 4,
+              "row_size": 56,
+              "port_offset": 20,
+              "pid_offset": 52
+            }
+          }
+        },
+        "exit_profile_secret_keys": [
+          {
+            "id": "northwind",
+            "kind": "WireGuard",
+            "secret_key": "northwind.private_key",
+            "inner_secret_key": "northwind.ss_key",
+            "secret_keys": [
+              "northwind.private_key"
+            ]
+          },
+          {
+            "id": "home",
+            "kind": "Hysteria2",
+            "secret_key": "home.password",
+            "inner_secret_key": "home.ss_key",
+            "secret_keys": [
+              "home.password"
+            ]
+          },
+          {
+            "id": "home-tcp",
+            "kind": "ShadowTls",
+            "secret_key": "home-tcp.password",
+            "inner_secret_key": "home-tcp.ss_key",
+            "secret_keys": [
+              "home-tcp.password",
+              "home-tcp.ss_key"
+            ]
+          }
+        ],
+        "exit_profile_defaults": {
+          "id": "x",
+          "display_name": "x",
+          "kind": "WireGuard",
+          "server": "192.0.2.1",
+          "port": 1,
+          "peer_public_key": null,
+          "local_address": null,
+          "mtu": 1280,
+          "keepalive_seconds": 25,
+          "server_name": null,
+          "alpn": null,
+          "public_key_sha256": null,
+          "certificate_pem": null,
+          "method": null,
+          "utls_fingerprint": null,
+          "expected": {
+            "static_ip": null,
+            "ddns_name": null,
+            "ddns_grace_minutes": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "DomainPolicy.DirectProgramProblem+IsDirectProgram",
+      "note": null,
+      "cases": [
+        {
+          "input": "AweSun.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "awesun_guard.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "向日葵 15.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "app.EXE",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "a.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": null,
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "X:\\AweSun\\AweSun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "AweSun\\AweSun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "AweSun/AweSun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "E:AweSun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "*.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "Awe?un.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "AweSun.exe ",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "AweSun.exe.",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "AweSun.dll",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "AweSun",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "Qingzhou.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "QINGZHOU.EXE",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "sing-box.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "SING-BOX.EXE",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "sshd.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "ssh.exe",
+          "output": {
+            "problem": "不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "SSH.exe",
+          "output": {
+            "problem": "不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "awesun-mcp-server.exe",
+          "output": {
+            "problem": "不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "RDP.exe",
+          "output": {
+            "problem": "不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "rdp.exe",
+          "output": {
+            "problem": "不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "PowerShell.EXE",
+          "output": {
+            "problem": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "svchost.exe",
+          "output": {
+            "problem": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "python.exe",
+          "output": {
+            "problem": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "PYTHON.EXE",
+          "output": {
+            "problem": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "pythonw.exe",
+          "output": {
+            "problem": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "mshta.exe",
+          "output": {
+            "problem": "不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": ".exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": " .exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "a .exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "AweSun\n.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "Awe\"Sun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "Awe<Sun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "Awe|Sun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "Awe:Sun.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "tab\t.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "é.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe",
+          "output": {
+            "problem": "必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己",
+            "is_direct_program": false
+          }
+        },
+        {
+          "input": "ACE Studio.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "x.exe.exe",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        },
+        {
+          "input": "x.ExE",
+          "output": {
+            "problem": null,
+            "is_direct_program": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "DomainPolicy.ProgramName",
+      "note": null,
+      "cases": [
+        {
+          "input": "X:\\AweSun\\15.6.0\\AweSun.exe",
+          "output": "AweSun.exe"
+        },
+        {
+          "input": "X:\\Program Files\\Oray\\向日葵\\awesun_guard\\64\\awesun_guard.exe",
+          "output": "awesun_guard.exe"
+        },
+        {
+          "input": "AweSun.exe",
+          "output": "AweSun.exe"
+        },
+        {
+          "input": "/usr/bin/app",
+          "output": "app"
+        },
+        {
+          "input": "X:\\folder\\",
+          "output": ""
+        },
+        {
+          "input": "a/b\\c.exe",
+          "output": "c.exe"
+        },
+        {
+          "input": "",
+          "output": ""
+        }
+      ]
+    },
+    {
+      "name": "DomainPolicy.AweSunDirectoryCandidates",
+      "note": null,
+      "cases": [
+        {
+          "input": "X:\\AweSun\\AweSun.exe",
+          "output": [
+            "X:\\AweSun"
+          ]
+        },
+        {
+          "input": "X:\\AweSun\\agent\\AweSun.exe",
+          "output": [
+            "X:\\AweSun",
+            "X:\\AweSun\\agent"
+          ]
+        },
+        {
+          "input": "X:\\AweSun\\Agent\\AweSun.exe",
+          "output": [
+            "X:\\AweSun",
+            "X:\\AweSun\\Agent"
+          ]
+        },
+        {
+          "input": "X:\\AweSun\\FLUTTER\\AWESUN.EXE",
+          "output": [
+            "X:\\AweSun",
+            "X:\\AweSun\\FLUTTER"
+          ]
+        },
+        {
+          "input": "X:\\AweSun\\awesun_guard\\64\\awesun_guard.exe",
+          "output": [
+            "X:\\AweSun",
+            "X:\\AweSun\\awesun_guard\\64"
+          ]
+        },
+        {
+          "input": "X:\\Program Files\\Oray\\向日葵\\flutter\\AweSun.exe",
+          "output": [
+            "X:\\Program Files\\Oray\\向日葵",
+            "X:\\Program Files\\Oray\\向日葵\\flutter"
+          ]
+        },
+        {
+          "input": "D:\\Tools\\agent\\AweSun.exe",
+          "output": [
+            "D:\\Tools",
+            "D:\\Tools\\agent"
+          ]
+        },
+        {
+          "input": "D:\\agent\\AweSun.exe",
+          "output": [
+            "D:",
+            "D:\\agent"
+          ]
+        },
+        {
+          "input": "X:\\AweSun\\awesun-mcp-server.exe",
+          "output": []
+        },
+        {
+          "input": "X:\\AweSun\\itmprc\\rdp.exe",
+          "output": []
+        },
+        {
+          "input": "X:\\Windows\\notepad.exe",
+          "output": []
+        },
+        {
+          "input": "AweSun.exe",
+          "output": []
+        },
+        {
+          "input": "\\AweSun.exe",
+          "output": []
+        },
+        {
+          "input": null,
+          "output": []
+        },
+        {
+          "input": "X:\\AweSun\\agent\\awesun_guard\\64\\awesun_guard.exe",
+          "output": [
+            "X:\\AweSun\\agent",
+            "X:\\AweSun\\agent\\awesun_guard\\64"
+          ]
+        },
+        {
+          "input": "X:\\awesun_guard\\64\\awesun_guard.exe",
+          "output": [
+            "X:",
+            "X:\\awesun_guard\\64"
+          ]
+        },
+        {
+          "input": "X:/AweSun/AweSun.exe",
+          "output": []
+        }
+      ]
+    },
+    {
+      "name": "DomainPolicy.ImagePathFromIcon",
+      "note": null,
+      "cases": [
+        {
+          "input": "\"X:\\AweSun\\AweSun.exe\",0",
+          "output": "X:\\AweSun\\AweSun.exe"
+        },
+        {
+          "input": "X:\\AweSun\\flutter\\AweSun.exe,0",
+          "output": "X:\\AweSun\\flutter\\AweSun.exe"
+        },
+        {
+          "input": "X:\\AweSun\\AweSun.exe, -101",
+          "output": "X:\\AweSun\\AweSun.exe"
+        },
+        {
+          "input": "X:\\Program Files\\A,B\\AweSun.exe",
+          "output": "X:\\Program Files\\A,B\\AweSun.exe"
+        },
+        {
+          "input": "X:\\AweSun\\AweSun.exe",
+          "output": "X:\\AweSun\\AweSun.exe"
+        },
+        {
+          "input": "\"unterminated",
+          "output": null
+        },
+        {
+          "input": "  ",
+          "output": null
+        },
+        {
+          "input": null,
+          "output": null
+        },
+        {
+          "input": "\"\"",
+          "output": null
+        },
+        {
+          "input": "\"X:\\a.exe\"",
+          "output": "X:\\a.exe"
+        },
+        {
+          "input": ",0",
+          "output": ",0"
+        },
+        {
+          "input": "X:\\a.exe,x",
+          "output": "X:\\a.exe,x"
+        },
+        {
+          "input": "  \"X:\\b.exe\" , 3 ",
+          "output": "X:\\b.exe"
+        }
+      ]
+    },
+    {
+      "name": "DomainPolicy.NormalizeLocalPath (+IsLocalPath of the result)",
+      "note": null,
+      "cases": [
+        {
+          "input": "  \"X:\\AweSun\\AweSun.exe\"  ",
+          "output": {
+            "normalized": "X:\\AweSun\\AweSun.exe",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "x:/AweSun/AweSun.exe",
+          "output": {
+            "normalized": "X:\\AweSun\\AweSun.exe",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "X:\\\\AweSun\\\\\\AweSun.exe",
+          "output": {
+            "normalized": "X:\\AweSun\\AweSun.exe",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "X:\\AweSun\\",
+          "output": {
+            "normalized": "X:\\AweSun",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "X:\\awesun\\awesun.exe",
+          "output": {
+            "normalized": "X:\\awesun\\awesun.exe",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "\"\"X:\\AweSun\\AweSun.exe\"\"",
+          "output": {
+            "normalized": "X:\\AweSun\\AweSun.exe",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "X:\\AweSun \\",
+          "output": {
+            "normalized": "X:\\AweSun",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "X:\\x\\ \\",
+          "output": {
+            "normalized": "X:\\x",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "\"X:\\x\" \\",
+          "output": {
+            "normalized": "X:\\x",
+            "is_local_path": true
+          }
+        },
+        {
+          "input": "",
+          "output": {
+            "normalized": null,
+            "is_local_path": false
+          }
+        },
+        {
+          "input": "   ",
+          "output": {
+            "normalized": null,
+            "is_local_path": false
+          }
+        },
+        {
+          "input": null,
+          "output": {
+            "normalized": null,
+            "is_local_path": false
+          }
+        },
+        {
+          "input": "\\\\server\\share\\",
+          "output": {
+            "normalized": "\\server\\share",
+            "is_local_path": false
+          }
+        },
+        {
+          "input": "relative\\dir\\",
+          "output": {
+            "normalized": "relative\\dir",
+            "is_local_path": false
+          }
+        },
+        {
+          "input": "X:",
+          "output": {
+            "normalized": "X:",
+            "is_local_path": false
+          }
+        },
+        {
+          "input": "x:",
+          "output": {
+            "normalized": "X:",
+            "is_local_path": false
+          }
+        },
+        {
+          "input": "X:\\",
+          "output": {
+            "normalized": "X:",
+            "is_local_path": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "DomainPolicy.IsLocalPath",
+      "note": null,
+      "cases": [
+        {
+          "input": "X:\\AweSun",
+          "output": true
+        },
+        {
+          "input": "x:\\AweSun",
+          "output": false
+        },
+        {
+          "input": "X:\\",
+          "output": false
+        },
+        {
+          "input": "X:",
+          "output": false
+        },
+        {
+          "input": "X:\\AweSun\\",
+          "output": false
+        },
+        {
+          "input": "X:\\Awe Sun\\a.b",
+          "output": true
+        },
+        {
+          "input": "X:\\AweSun.",
+          "output": false
+        },
+        {
+          "input": "X:\\AweSun ",
+          "output": false
+        },
+        {
+          "input": "X:\\.\\a",
+          "output": false
+        },
+        {
+          "input": "X:\\..",
+          "output": false
+        },
+        {
+          "input": "X:/AweSun",
+          "output": false
+        },
+        {
+          "input": "X:\\a*b",
+          "output": false
+        },
+        {
+          "input": "X:\\a\\\\b",
+          "output": false
+        },
+        {
+          "input": "\\\\server\\share",
+          "output": false
+        },
+        {
+          "input": null,
+          "output": false
+        },
+        {
+          "input": "",
+          "output": false
+        },
+        {
+          "input": "X:\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "output": true
+        },
+        {
+          "input": "X:\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "output": false
+        },
+        {
+          "input": "X:\\AweSun\n",
+          "output": false
+        },
+        {
+          "input": "X:\\向日葵\\15",
+          "output": true
+        }
+      ]
+    },
+    {
+      "name": "DomainPolicy.WithRunningCase",
+      "note": null,
+      "cases": [
+        {
+          "input": {
+            "programs": [
+              "awesun.exe",
+              "AWESUN_GUARD.EXE",
+              "app.exe"
+            ],
+            "running_images": [
+              "X:\\AweSun\\AweSun.exe",
+              "X:\\AweSun\\awesun_guard\\64\\awesun_guard.exe",
+              "D:\\Tools\\App.exe"
+            ]
+          },
+          "output": [
+            "AweSun.exe",
+            "awesun_guard.exe",
+            "app.exe"
+          ]
+        },
+        {
+          "input": {
+            "programs": [
+              "awesun.exe",
+              "AWESUN_GUARD.EXE",
+              "app.exe"
+            ],
+            "running_images": []
+          },
+          "output": [
+            "awesun.exe",
+            "AWESUN_GUARD.EXE",
+            "app.exe"
+          ]
+        },
+        {
+          "input": {
+            "programs": [
+              "awesun.exe",
+              "AWESUN.exe"
+            ],
+            "running_images": [
+              "X:\\AweSun\\AweSun.exe"
+            ]
+          },
+          "output": [
+            "AweSun.exe"
+          ]
+        },
+        {
+          "input": {
+            "programs": [
+              "AweSun.exe",
+              "awesun_guard.exe"
+            ],
+            "running_images": [
+              "X:\\AweSun\\AWESUN.EXE",
+              "X:\\AweSun\\agent\\AweSun.exe"
+            ]
+          },
+          "output": [
+            "AWESUN.EXE",
+            "awesun_guard.exe"
+          ]
+        },
+        {
+          "input": {
+            "programs": [
+              "app.exe",
+              "app.exe"
+            ],
+            "running_images": []
+          },
+          "output": [
+            "app.exe"
+          ]
+        },
+        {
+          "input": {
+            "programs": [],
+            "running_images": [
+              "X:\\AweSun\\AweSun.exe"
+            ]
+          },
+          "output": []
+        }
+      ]
+    },
+    {
+      "name": "IpText.IsIPv4/NormalizeIPv4/IsHostName",
+      "note": null,
+      "cases": [
+        {
+          "input": "203.0.113.10",
+          "output": {
+            "is_ipv4": true,
+            "normalize_ipv4": "203.0.113.10",
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "203.0.113.010",
+          "output": {
+            "is_ipv4": true,
+            "normalize_ipv4": "203.0.113.8",
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "1.2.3",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": "1.2.3.4.5",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": " 203.0.113.10 ",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": "203.0.113.10",
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "203.0.113.256",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": "2001:db8::1",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "::ffff:192.0.2.1",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "0x7f.0.0.1",
+          "output": {
+            "is_ipv4": true,
+            "normalize_ipv4": "127.0.0.1",
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "192.0.2.1%1",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": null,
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "relay.example",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": "n1.example.net",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": "bad host",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "a..b",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "-a.example",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "a-.example",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "localhost",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "x.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": "x.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "例子.example",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": false
+          }
+        },
+        {
+          "input": "192.0.2",
+          "output": {
+            "is_ipv4": false,
+            "normalize_ipv4": null,
+            "is_host_name": true
+          }
+        },
+        {
+          "input": "1.2.3.04",
+          "output": {
+            "is_ipv4": true,
+            "normalize_ipv4": "1.2.3.4",
+            "is_host_name": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ExitVerifier.TraceIp",
+      "note": null,
+      "cases": [
+        {
+          "input": "fl=12\nh=1.1.1.1\nip=203.0.113.10\nts=1\n",
+          "output": "203.0.113.10"
+        },
+        {
+          "input": "<html>redirect</html>",
+          "output": null
+        },
+        {
+          "input": "ip=not-an-ip",
+          "output": null
+        },
+        {
+          "input": "ip=2001:db8::1",
+          "output": null
+        },
+        {
+          "input": "ip=203.0.113.10",
+          "output": "203.0.113.10"
+        },
+        {
+          "input": "x=1\r\nip= 203.0.113.10 \r\n",
+          "output": "203.0.113.10"
+        },
+        {
+          "input": "ip=203.0.113.10\nip=198.51.100.1\n",
+          "output": "203.0.113.10"
+        },
+        {
+          "input": "  ip=203.0.113.10",
+          "output": null
+        },
+        {
+          "input": "IP=203.0.113.10",
+          "output": null
+        },
+        {
+          "input": "ip=",
+          "output": null
+        },
+        {
+          "input": "ip=203.0.113.010\n",
+          "output": "203.0.113.8"
+        }
+      ]
+    },
+    {
+      "name": "ExitVerifier.FirstIPv4",
+      "note": null,
+      "cases": [
+        {
+          "input": "198.51.100.99",
+          "output": "198.51.100.99"
+        },
+        {
+          "input": "当前 IP：198.51.100.99  来自于：中国 上海",
+          "output": "198.51.100.99"
+        },
+        {
+          "input": "999.1.1.1 then 198.51.100.98",
+          "output": "198.51.100.98"
+        },
+        {
+          "input": "1.2.3.4.5 and 198.51.100.97",
+          "output": "198.51.100.97"
+        },
+        {
+          "input": "v=198.51.100.96.",
+          "output": null
+        },
+        {
+          "input": "198.51.100.95x",
+          "output": "198.51.100.95"
+        },
+        {
+          "input": "no address",
+          "output": null
+        },
+        {
+          "input": "",
+          "output": null
+        },
+        {
+          "input": "0.0.0.0",
+          "output": "0.0.0.0"
+        },
+        {
+          "input": "198.51.100.094",
+          "output": null
+        }
+      ]
+    },
+    {
+      "name": "HttpProbeTransport.Outcome(SocketError)",
+      "note": null,
+      "cases": [
+        {
+          "input": {
+            "socket_error": "SocketError",
+            "code": -1
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "Success",
+            "code": 0
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "OperationAborted",
+            "code": 995
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "IOPending",
+            "code": 997
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "Interrupted",
+            "code": 10004
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "AccessDenied",
+            "code": 10013
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "Fault",
+            "code": 10014
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "InvalidArgument",
+            "code": 10022
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "TooManyOpenSockets",
+            "code": 10024
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "WouldBlock",
+            "code": 10035
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "InProgress",
+            "code": 10036
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "AlreadyInProgress",
+            "code": 10037
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NotSocket",
+            "code": 10038
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "DestinationAddressRequired",
+            "code": 10039
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "MessageSize",
+            "code": 10040
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ProtocolType",
+            "code": 10041
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ProtocolOption",
+            "code": 10042
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ProtocolNotSupported",
+            "code": 10043
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "SocketNotSupported",
+            "code": 10044
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "OperationNotSupported",
+            "code": 10045
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ProtocolFamilyNotSupported",
+            "code": 10046
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "AddressFamilyNotSupported",
+            "code": 10047
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "AddressAlreadyInUse",
+            "code": 10048
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "AddressNotAvailable",
+            "code": 10049
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NetworkDown",
+            "code": 10050
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NetworkUnreachable",
+            "code": 10051
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NetworkReset",
+            "code": 10052
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ConnectionAborted",
+            "code": 10053
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ConnectionReset",
+            "code": 10054
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NoBufferSpaceAvailable",
+            "code": 10055
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "IsConnected",
+            "code": 10056
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NotConnected",
+            "code": 10057
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "Shutdown",
+            "code": 10058
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "TimedOut",
+            "code": 10060
+          },
+          "output": "TimedOut"
+        },
+        {
+          "input": {
+            "socket_error": "ConnectionRefused",
+            "code": 10061
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "HostDown",
+            "code": 10064
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "HostUnreachable",
+            "code": 10065
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "ProcessLimit",
+            "code": 10067
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "SystemNotReady",
+            "code": 10091
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "VersionNotSupported",
+            "code": 10092
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NotInitialized",
+            "code": 10093
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "Disconnecting",
+            "code": 10101
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "TypeNotFound",
+            "code": 10109
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "HostNotFound",
+            "code": 11001
+          },
+          "output": "NotFound"
+        },
+        {
+          "input": {
+            "socket_error": "TryAgain",
+            "code": 11002
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NoRecovery",
+            "code": 11003
+          },
+          "output": "Failed"
+        },
+        {
+          "input": {
+            "socket_error": "NoData",
+            "code": 11004
+          },
+          "output": "NotFound"
+        }
+      ]
+    },
+    {
+      "name": "SecretBag.Normalize",
+      "note": null,
+      "cases": [
+        {
+          "input": "  \"abc123\"  ",
+          "output": "abc123"
+        },
+        {
+          "input": "'x\"y'",
+          "output": "x\"y"
+        },
+        {
+          "input": "\"",
+          "output": "\""
+        },
+        {
+          "input": "''",
+          "output": ""
+        },
+        {
+          "input": "\"a'",
+          "output": "\"a'"
+        },
+        {
+          "input": "  plain  ",
+          "output": "plain"
+        },
+        {
+          "input": "\"\"quoted twice\"\"",
+          "output": "\"quoted twice\""
+        },
+        {
+          "input": "\t'tabbed'\n",
+          "output": "tabbed"
+        }
+      ]
+    },
+    {
+      "name": "SecretBag.Fingerprint",
+      "note": null,
+      "cases": [
+        {
+          "input": "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE=",
+          "output": "103af4c4"
+        },
+        {
+          "input": "fake-home-password-0123456789abcdef",
+          "output": "d9ad3726"
+        },
+        {
+          "input": "ZmFrZS1zcy0yMDIyLWtleQ==",
+          "output": "bb6022e4"
+        },
+        {
+          "input": "",
+          "output": "e3b0c442"
+        },
+        {
+          "input": "密钥",
+          "output": "f67bca8f"
+        }
+      ]
+    },
+    {
+      "name": "ConnectionSession.Sp",
+      "note": null,
+      "cases": [
+        {
+          "input": "Northwind 固定 IP",
+          "output": " Northwind 固定 IP "
+        },
+        {
+          "input": "翠湖小站",
+          "output": "翠湖小站"
+        },
+        {
+          "input": "翠湖小站 · TCP",
+          "output": "翠湖小站 · TCP "
+        },
+        {
+          "input": "Home LA",
+          "output": " Home LA "
+        },
+        {
+          "input": "WG",
+          "output": " WG "
+        },
+        {
+          "input": "",
+          "output": ""
+        },
+        {
+          "input": "家 A",
+          "output": "家 A "
+        },
+        {
+          "input": "A 家",
+          "output": " A 家"
+        }
+      ]
+    },
+    {
+      "name": "StatusPresenter.Duration (input in 100 ns ticks)",
+      "note": null,
+      "cases": [
+        {
+          "input": 0,
+          "output": "00:00:00"
+        },
+        {
+          "input": 1,
+          "output": "00:00:00"
+        },
+        {
+          "input": 9999999,
+          "output": "00:00:00"
+        },
+        {
+          "input": 10000000,
+          "output": "00:00:01"
+        },
+        {
+          "input": 43650000000,
+          "output": "01:12:45"
+        },
+        {
+          "input": 1080050000000,
+          "output": "30:00:05"
+        },
+        {
+          "input": -1,
+          "output": "00:00:00"
+        },
+        {
+          "input": 360000000000001,
+          "output": "10000:00:00"
+        }
+      ]
+    },
+    {
+      "name": "Sanitizer.Clean (fresh instance, no registered secrets)",
+      "note": null,
+      "cases": [
+        {
+          "input": "\"password\": \"hunter2-secret\"",
+          "output": "\"password\": \"[已隐藏]\""
+        },
+        {
+          "input": "password=abc&x=1",
+          "output": "password=[已隐藏]&x=1"
+        },
+        {
+          "input": "private_key: aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE=",
+          "output": "private_key: [已隐藏]"
+        },
+        {
+          "input": "secret=s3cr3t, next",
+          "output": "secret=[已隐藏], next"
+        },
+        {
+          "input": "token=\"t0k\"",
+          "output": "token=\"[已隐藏]\""
+        },
+        {
+          "input": "PSK = value",
+          "output": "PSK = [已隐藏]"
+        },
+        {
+          "input": "key ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE= end",
+          "output": "key [密钥已隐藏] end"
+        },
+        {
+          "input": "gateway_mac [aa:bb:cc:dd:ee:ff] rest",
+          "output": "gateway_mac [已隐藏] rest"
+        },
+        {
+          "input": "\u001B[31mred\u001B[0m text",
+          "output": "red text"
+        },
+        {
+          "input": null,
+          "output": ""
+        },
+        {
+          "input": "",
+          "output": ""
+        },
+        {
+          "input": "nothing to hide",
+          "output": "nothing to hide"
+        },
+        {
+          "input": "\"Password\":\"Mixed\"",
+          "output": "\"Password\":\"[已隐藏]\""
+        },
+        {
+          "input": "password=",
+          "output": "password="
+        },
+        {
+          "input": "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE==",
+          "output": "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE=="
+        }
+      ]
+    },
+    {
+      "name": "Friendly.Explain",
+      "note": null,
+      "cases": [
+        {
+          "input": null,
+          "output": "网络核心未能启动，原因已写入事件记录。"
+        },
+        {
+          "input": "",
+          "output": "网络核心未能启动，原因已写入事件记录。"
+        },
+        {
+          "input": "   ",
+          "output": "网络核心未能启动，原因已写入事件记录。"
+        },
+        {
+          "input": "open \\\\.\\pipe: Access is denied.",
+          "output": "权限不足，请以管理员身份重新打开轻舟。"
+        },
+        {
+          "input": "拒绝访问。",
+          "output": "权限不足，请以管理员身份重新打开轻舟。"
+        },
+        {
+          "input": "listen tcp 127.0.0.1:9090: bind: address already in use",
+          "output": "端口已被占用，请先关闭其他代理或分流程序。"
+        },
+        {
+          "input": "Only one usage of each socket address (protocol/network address/port) is normally permitted.",
+          "output": "端口已被占用，请先关闭其他代理或分流程序。"
+        },
+        {
+          "input": "configure tun interface: wintun not found",
+          "output": "虚拟网卡启动失败，可能有其他 VPN 正在占用，或需要重启电脑。"
+        },
+        {
+          "input": "create tun: error",
+          "output": "虚拟网卡启动失败，可能有其他 VPN 正在占用，或需要重启电脑。"
+        },
+        {
+          "input": "x509: certificate verify failed",
+          "output": "家宽服务器证书与固定的指纹不一致，已拒绝连接。服务器可能换了证书，或连接被劫持。"
+        },
+        {
+          "input": "tls: public key pin mismatch",
+          "output": "tls: public key pin mismatch"
+        },
+        {
+          "input": "authentication failed, status code: 404 hysteria",
+          "output": "家宽服务器拒绝了密码，请检查设置里的家宽密码。"
+        },
+        {
+          "input": "hysteria: status code 404",
+          "output": "家宽服务器拒绝了密码，请检查设置里的家宽密码。"
+        },
+        {
+          "input": "FATAL decode config at stdin: unknown field \"bogus\"",
+          "output": "配置无法被网络核心识别：decode config at stdin: unknown field \"bogus\""
+        },
+        {
+          "input": "parse config: bad",
+          "output": "配置无法被网络核心识别：parse config: bad"
+        },
+        {
+          "input": "dial tcp 203.0.113.10:443: i/o timeout",
+          "output": "连接超时：dial tcp 203.0.113.10:443: i/o timeout"
+        },
+        {
+          "input": "context deadline exceeded",
+          "output": "连接超时：context deadline exceeded"
+        },
+        {
+          "input": "+0800 2026-10-06 00:40:01 ERROR [123 5ms] outbound/home: something broke",
+          "output": "outbound/home: something broke"
+        },
+        {
+          "input": "line one\nline two\r\n+0800 2026-10-06 00:40:01 FATAL[0000] start service: boom",
+          "output": "start service: boom"
+        },
+        {
+          "input": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长",
+          "output": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长…"
+        },
+        {
+          "input": "\"password\": \"leak-me\" then i/o timeout",
+          "output": "连接超时：\"password\": \"[已隐藏]\" then i/o timeout"
+        }
+      ]
+    }
+  ]
+}

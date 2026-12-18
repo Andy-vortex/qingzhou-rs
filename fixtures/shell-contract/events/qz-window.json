@@ -1,0 +1,12 @@
+{
+  "name": "qz:window",
+  "payloads": [
+    {
+      "visible": false
+    },
+    {
+      "visible": true
+    }
+  ],
+  "window": "main"
+}

@@ -1,0 +1,31 @@
+轻舟 {{APP_VERSION}} 第三方组件声明
+==================================
+
+轻舟使用了下列第三方组件。它们各自的版权归原作者所有，按各自的许可证提供。
+本文件由构建脚本根据依赖清单自动生成，请勿手工编辑。
+
+一、独立分发的程序与数据
+------------------------
+* sing-box {{SINGBOX_VERSION}}：独立程序，GPL-3.0-or-later。版本、校验值与源码获取方式见 SING-BOX-NOTICE.txt，
+  上游授权声明见 LICENSE-sing-box.txt，许可证全文见 GPL-3.0.txt。
+  sing-box 的 Windows 版程序内嵌 WireGuard LLC 的 Wintun 驱动（wintun.dll），见 SING-BOX-NOTICE.txt。
+* 规则文件 geoip-cn.srs、geosite-cn.srs：来源与许可证见 RULES-NOTICE.txt。
+  This product includes GeoLite Data created by MaxMind, available from https://www.maxmind.com.
+* chnroutes2（https://github.com/misakaio/chnroutes2，Copyright (C) 2021 Misaka Network, Inc.）：
+  后台服务里编译了从其 chnroutes.txt（提交 33efceb4）原样摘取的一小段国内 IP 网段
+  （阿里云在 8.128.0.0/10 里的大陆网段，共 27 段），只做了摘取、没有改动网段本身。
+  这段数据按该仓库 LICENSE 文件所写的 Creative Commons Attribution-ShareAlike 4.0 International
+  许可提供（https://creativecommons.org/licenses/by-sa/4.0/），不按 Apache License 授权，
+  不附带任何担保（见该许可第 5 条）。
+
+二、编译进轻舟界面程序（Qingzhou.exe）的 Rust 依赖
+--------------------------------------------------
+{{RUST_APP}}
+
+三、编译进轻舟后台服务（QingzhouService.exe）的 Rust 依赖
+--------------------------------------------------------
+{{RUST_SERVICE}}
+
+四、打包进界面前端的 JavaScript 依赖
+------------------------------------
+{{NPM}}

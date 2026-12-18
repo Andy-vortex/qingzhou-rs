@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "toast-window",
+  "description": "Toast window: read the current toast, report a button press, and listen for toast updates. Nothing else.",
+  "local": true,
+  "windows": ["toast"],
+  "platforms": ["windows"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-toast-current",
+    "allow-toast-action"
+  ]
+}

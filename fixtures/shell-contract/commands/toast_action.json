@@ -1,0 +1,39 @@
+{
+  "args": [
+    {
+      "button": "primary",
+      "id": 7
+    },
+    {
+      "button": "secondary",
+      "id": 7
+    },
+    {
+      "button": "dismiss",
+      "id": 7
+    },
+    {
+      "button": "more",
+      "id": 7
+    }
+  ],
+  "name": "toast_action",
+  "refused_args": [
+    {
+      "button": "explode",
+      "id": 7
+    }
+  ],
+  "rejects": [
+    {
+      "code": "invalid_request",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    null
+  ],
+  "windows": [
+    "toast"
+  ]
+}

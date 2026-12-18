@@ -1,0 +1,12 @@
+{
+  "args": [],
+  "name": "qz_retry_link",
+  "refused_args": [],
+  "rejects": [],
+  "returns": [
+    null
+  ],
+  "windows": [
+    "main"
+  ]
+}

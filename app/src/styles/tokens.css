@@ -1,0 +1,353 @@
+/*
+ * Design tokens. This is the only file allowed to contain raw sizes, colors, durations and curves;
+ * `npm run lint` fails if any other stylesheet or component uses a literal where a token belongs.
+ */
+
+:root {
+  /* Type: four levels, two weights. */
+  --font-ui: "QZ CJK Punctuation", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+    system-ui, sans-serif;
+  /* Raw technical text only (error details): monospace, same sizes. */
+  --font-mono: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+  --fs-1: 24px;
+  --lh-1: 32px;
+  --fs-2: 16px;
+  --lh-2: 24px;
+  --fs-3: 14px;
+  --lh-3: 22px;
+  --fs-4: 12px;
+  --lh-4: 18px;
+  --fw-regular: 400;
+  --fw-strong: 600;
+
+  /* Spacing scale: 4, 8, 12, 16, 24, 32. Nothing else. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Semantic spacing (all values come from the scale above). */
+  --gap-icon: var(--space-2);
+  --pad-control-x: var(--space-3);
+  --pad-panel: var(--space-4);
+  --gap-panel: var(--space-4);
+  --gap-title: var(--space-2);
+  --gap-group: var(--space-5);
+  --pad-page: var(--space-5);
+
+  /* Radius: control, panel, capsule. Focus ring follows the control radius plus its offset. */
+  --radius-control: 6px;
+  --radius-panel: 12px;
+  --radius-pill: 999px;
+  /* Anything inset by --space-1 inside a panel-radius frame: concentric with it, 12 - 4 = 8. */
+  --radius-row: calc(var(--radius-panel) - var(--space-1));
+
+  /* Strokes. */
+  --hairline: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  /* Room a focus ring needs outside its control (clip margin of collapsing blocks). */
+  --focus-room: calc(var(--focus-width) + var(--focus-offset));
+
+  /* Sizes. */
+  --control-h: 32px;
+  --control-h-hero: 40px;
+  --row-h: 44px;
+  --tag-h: 22px;
+  --icon-inline: 16px;
+  --icon-standalone: 20px;
+  --icon-status: 32px;
+  --icon-stroke: 1.5px;
+  /* The 32px status icon is drawn at 1.6 times the stroke so it reads as the same weight. */
+  --icon-stroke-status: 2.4px;
+  --ring-size: 120px;
+  --ring-stroke: 3px;
+  --switch-w: 40px;
+  --switch-h: 22px;
+  --switch-dot: 16px;
+  --titlebar-h: 32px;
+  --caption-btn-w: 46px;
+  --rail-w: 72px;
+  --field-label-w: 96px;
+  /* Parameter names in the line panel, up to "应用层协议（ALPN）". */
+  --param-label-w: 168px;
+  --icon-optical-y: 0.5px;
+  --icon-optical-x: 1px;
+  --menu-min-w: 144px;
+  --menu-max-w: 320px;
+  --menu-max-h: 320px;
+  --search-w: 208px;
+  --form-max-w: 720px;
+  /* Comfortable line length for centred text (about 30 Chinese characters at 14px). */
+  --reading-max-w: 480px;
+  /* Body text of the user guide: about 44 Chinese characters a line at 14px. */
+  --article-max-w: 640px;
+  --hint-max-w: 640px;
+  --textarea-min-h: 160px;
+  /* Folded technical details scroll past this height. */
+  --detail-max-h: 160px;
+  /* A strip's text keeps at least this width; past it the buttons move under it. */
+  --banner-text-min: 280px;
+  /* The rail's status explanation. */
+  --tip-max-w: 320px;
+  /* Connection log columns: time, line (min..max), reason; the target takes the rest. */
+  --col-time: 72px;
+  --col-line-min: 96px;
+  --col-line-max: 160px;
+  --col-line-min-compact: 80px;
+  --col-line-max-compact: 128px;
+  --col-reason: 128px;
+  /*
+   * Status area content in its connected layout: title 32 + message 2 × 22 + stats (4 + 18 + 24)
+   * + actions (8 + 40) + three 8px gaps = 194. Idle, starting and connected all keep this height.
+   */
+  --hero-content-h: calc(
+    var(--lh-1) + 2 * var(--lh-3) + var(--space-1) + var(--lh-4) + var(--lh-2) + var(--space-2) + var(--control-h-hero) +
+      3 * var(--space-2)
+  );
+
+  /*
+   * Alert bubble window (made by the shell): 392 wide; 136 tall, 180 with buttons, +24 with a time row.
+   * The card fills the window minus this margin on every side; the margin holds the shadow.
+   */
+  --toast-margin: var(--space-4);
+  --toast-body-h: calc(2 * var(--lh-3));
+
+  /* Motion. */
+  --dur-fast: 100ms;
+  --dur-mid: 200ms;
+  --dur-slow: 320ms;
+  --dur-exit: 200ms;
+  --dur-press: 70ms;
+  --dur-release: 160ms;
+  --dur-spin: 1200ms;
+  /* Opacity pulse that replaces turning under reduced motion; 0ms means "no pulse". */
+  --dur-pulse: 0ms;
+  --pulse-low: 0.35;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.7, 1);
+  --ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+  --press-scale: 0.97;
+  --press-scale-row: 0.99;
+  --enter-shift: 8px;
+  --toast-shift: 12px;
+
+  --disabled-opacity: 0.4;
+  --dur-tick: 1000ms;
+
+  /* Blur for frosted panels only. */
+  --blur-frosted: 30px;
+
+  /* Fixed colors that do not change with the theme. */
+  --on-fill: #ffffff;
+  --caption-close: #c42b1c;
+
+  /* Browser preview frames (?frame=…) and the development panel. */
+  --frame-default-w: 976px;
+  --frame-default-h: 680px;
+  --frame-min-w: 776px;
+  --frame-min-h: 600px;
+  --frame-compact-w: 840px;
+  --frame-compact-h: 640px;
+  --frame-wide-w: 1280px;
+  --frame-wide-h: 800px;
+  --dev-panel-w: 300px;
+}
+
+/* ---------- Light ---------- */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f2ee;
+  --glow-a: rgba(188, 216, 208, 0.4);
+  --glow-b: rgba(234, 223, 203, 0.32);
+
+  --ink-1: #1d2321;
+  --ink-2: #4f5652;
+  --ink-3: #767c78;
+  /* Placeholder text: 5.1:1 on an input inside a panel (#fdfdfc), 4.9:1 on an input on the window (#f7f7f4). */
+  --placeholder: #686e6a;
+
+  --accent: #2a6b68;
+  --accent-text: #2a6b68;
+  --accent-soft: rgba(42, 107, 104, 0.12);
+  --primary-fill: #2a6b68;
+  --danger-fill: #c8402b;
+
+  --ok: #2e8b3d;
+  --ok-text: #1f6e2e;
+  --ok-soft: rgba(46, 139, 61, 0.12);
+  --warn: #b97f16;
+  --warn-text: #875a00;
+  --warn-soft: rgba(226, 160, 46, 0.16);
+  --danger: #c8402b;
+  --danger-text: #a8321f;
+  --danger-soft: rgba(200, 64, 43, 0.1);
+  --idle: #8a8e8b;
+  --track: rgba(29, 35, 33, 0.1);
+
+  --frosted-fill: rgba(255, 255, 255, 0.7);
+  --frosted-line: rgba(29, 35, 33, 0.08);
+  --glass-fill: rgba(255, 255, 255, 0.45);
+  /* Glass buttons: a visible outline, so the white top edge inside it reads on a light window. */
+  --glass-line: rgba(29, 35, 33, 0.16);
+  --glass-top: #ffffff;
+  /*
+   * Inputs, checkboxes, radios and switches (WCAG 1.4.11, at least 3:1): 3.4:1 against a panel
+   * (#fbfbfa), 3.1:1 against the bare window (#f3f2ee).
+   */
+  --control-line: #858a87;
+  --solid-fill: #fbfaf8;
+  --divider: rgba(29, 35, 33, 0.06);
+  --hover: rgba(29, 35, 33, 0.05);
+  --press: rgba(29, 35, 33, 0.09);
+  /* Layers over solid (primary and danger) buttons: lighter on hover, darker while pressed. */
+  --fill-hover: rgba(255, 255, 255, 0.12);
+  --fill-press: rgba(0, 0, 0, 0.14);
+
+  /* Thin bright edge on glass: a white line inside the top of the outline, and a 1px lift below. */
+  --edge-glass: inset 0 1px 0 var(--glass-top), 0 1px 1px rgba(29, 35, 33, 0.06);
+  --edge-fill: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-s1: 0 8px 24px rgba(29, 35, 33, 0.14);
+  /* Fits inside the 16px window margin: 4 + 12 = 16 below, 12 at the sides, 8 above. */
+  --shadow-toast: 0 4px 12px rgba(29, 35, 33, 0.16);
+}
+
+/* ---------- Dark ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151918;
+  /* Glow A is 0.18 rather than 0.30: at 0.30 it lifts L* by about 8.5 and breaks the "≤ 6" rule. */
+  --glow-a: rgba(46, 90, 81, 0.18);
+  --glow-b: rgba(59, 52, 39, 0.22);
+
+  --ink-1: #e8ecea;
+  --ink-2: #a9b2ae;
+  --ink-3: #7e8883;
+  /* Placeholder text: 4.9:1 on an input inside a panel (#282c2b). */
+  --placeholder: #929b97;
+
+  --accent: #6fb3a5;
+  --accent-text: #7dc0b2;
+  --accent-soft: rgba(111, 179, 165, 0.16);
+  /* #3F8F84 with white 14px text is only 3.8:1; this shade keeps the hue and reaches 4.7:1 (WCAG AA). */
+  --primary-fill: #367f75;
+  /* #D2553F with white text is 4.1:1; this shade reaches 4.9:1. */
+  --danger-fill: #c24a35;
+
+  --ok: #5cc06e;
+  --ok-text: #7acf89;
+  --ok-soft: rgba(92, 192, 110, 0.14);
+  --warn: #e8b04a;
+  --warn-text: #e8b04a;
+  --warn-soft: rgba(232, 176, 74, 0.14);
+  --danger: #f07a63;
+  --danger-text: #f49a88;
+  --danger-soft: rgba(240, 122, 99, 0.14);
+  --idle: #8a928e;
+  --track: rgba(255, 255, 255, 0.1);
+
+  --frosted-fill: rgba(28, 33, 32, 0.72);
+  --frosted-line: rgba(255, 255, 255, 0.07);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --glass-line: rgba(255, 255, 255, 0.12);
+  --glass-top: rgba(255, 255, 255, 0.14);
+  /* Inputs, checkboxes, radios and switches: 3.7:1 against a panel (#1a1f1e), 3.9:1 against the window. */
+  --control-line: #707874;
+  --solid-fill: #1e2423;
+  --divider: rgba(255, 255, 255, 0.06);
+  --hover: rgba(255, 255, 255, 0.06);
+  --press: rgba(255, 255, 255, 0.1);
+  --fill-hover: rgba(255, 255, 255, 0.1);
+  --fill-press: rgba(0, 0, 0, 0.18);
+
+  --edge-glass: inset 0 1px 0 var(--glass-top);
+  --edge-fill: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-s1: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-toast: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/*
+ * ---------- Reduced motion ----------
+ * No movement or scaling, fades within 80ms. Spinners stop turning (0ms) and pulse in opacity instead.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 80ms;
+    --dur-mid: 80ms;
+    --dur-slow: 80ms;
+    --dur-exit: 80ms;
+    --dur-press: 0ms;
+    --dur-release: 0ms;
+    --dur-spin: 0ms;
+    --dur-pulse: 1600ms;
+    --press-scale: 1;
+    --press-scale-row: 1;
+    --enter-shift: 0px;
+    --toast-shift: 0px;
+  }
+}
+:root[data-motion="reduce"] {
+  --dur-fast: 80ms;
+  --dur-mid: 80ms;
+  --dur-slow: 80ms;
+  --dur-exit: 80ms;
+  --dur-press: 0ms;
+  --dur-release: 0ms;
+  --dur-spin: 0ms;
+  --dur-pulse: 1600ms;
+  --press-scale: 1;
+  --press-scale-row: 1;
+  --enter-shift: 0px;
+  --toast-shift: 0px;
+}
+
+/* ---------- Reduced transparency (and no backdrop-filter): materials become solid. ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --frosted-fill: #fbfaf8;
+    --glass-fill: #f7f6f2;
+    --blur-frosted: 0px;
+  }
+  :root[data-theme="dark"] {
+    --frosted-fill: #1e2423;
+    --glass-fill: #262c2b;
+  }
+}
+:root[data-transparency="reduce"] {
+  --frosted-fill: #fbfaf8;
+  --glass-fill: #f7f6f2;
+  --blur-frosted: 0px;
+}
+:root[data-transparency="reduce"][data-theme="dark"] {
+  --frosted-fill: #1e2423;
+  --glass-fill: #262c2b;
+}
+@supports not ((backdrop-filter: blur(1px))) {
+  :root {
+    --frosted-fill: rgba(251, 250, 248, 0.94);
+  }
+  :root[data-theme="dark"] {
+    --frosted-fill: rgba(30, 36, 35, 0.95);
+  }
+}
+
+/* ---------- Still: no motion at all. Used for screenshots (?freeze=1). ---------- */
+:root[data-motion="still"] {
+  --dur-fast: 0ms;
+  --dur-mid: 0ms;
+  --dur-slow: 0ms;
+  --dur-exit: 0ms;
+  --dur-press: 0ms;
+  --dur-release: 0ms;
+  --dur-spin: 0ms;
+  --dur-pulse: 0ms;
+  --dur-tick: 0ms;
+  --press-scale: 1;
+  --press-scale-row: 1;
+  --enter-shift: 0px;
+  --toast-shift: 0px;
+}

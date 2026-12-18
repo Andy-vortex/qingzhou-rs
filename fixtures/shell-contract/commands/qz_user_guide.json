@@ -1,0 +1,19 @@
+{
+  "args": [],
+  "name": "qz_user_guide",
+  "refused_args": [],
+  "rejects": [
+    {
+      "code": "not_found",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    {
+      "text": "轻舟使用说明\n\n一、连接网络\n"
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}

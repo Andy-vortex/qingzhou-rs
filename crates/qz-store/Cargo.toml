@@ -1,0 +1,23 @@
+[package]
+name = "qz-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Persistent state of the Qingzhou service: lines, secrets, subscriptions, preferences and exit-check memory"
+
+[dependencies]
+getrandom.workspace = true
+qz-engine.workspace = true
+qz-node.workspace = true
+qz-winsys.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+zeroize = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,4689 @@
+{
+  "format": "qingzhou-golden/1",
+  "category": "validator",
+  "generator": "previous-generation C# implementation (Qingzhou.Core), real code paths, no hand-written expectations",
+  "notes": [
+    "Each case: base (a config case: file + name) + patch (RFC 6902 subset: add/remove/replace, JSON Pointer paths, '-' appends, array 'add' inserts) applied to base.output.config, then ConfigValidator.Validate(patched, inputs...).",
+    "inputs.loaded_exits entries are either an exit id (take that profile from the base case's input.exits) or a full profile (when a test changed it).",
+    "inputs.home_programs null and [] behave the same (homePrograms ??= []).",
+    "problems is the validator's list in order (messages are compared verbatim by the tests); exception is present instead when the validator threw.",
+    "The validator ran on the patched, parsed JSON (as the app runs it on the text it hands to the core). Patch values that would have carried a local path or a non-documentation address were rewritten (patch_values_rewritten) before validation; the result is for the rewritten patch.",
+    "test_expectation is what the C# test asserted for this mutation (contains / prefix / starts_with_any / exact_set / nonempty / empty); matches_test_expectation says whether the recorded problems satisfy it.",
+    "Mutations come from the C# tests' own mutation tables (ConfigTests.*, TcpExitTests.Mutations) run against the same base configs those tests use; inline test mutations were re-typed.",
+    "natural.json: every successful config case validated with the inputs the app would pass (the exits the builder loaded, the same program lists). Almost all are empty; hy2/pin-not-sha256/* and servers/ip-with-leading-zero-not-ipv4 show builder output the validator refuses."
+  ],
+  "case_count": 180,
+  "cases": [
+    {
+      "name": "S/northwind/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "S/northwind/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "S/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "S/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "H/home/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "H/home/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "H/home/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "H/home/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "T/home-tcp/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "T/home-tcp/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "T/home-tcp/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "T/home-tcp/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/home/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/home/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/home/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/home/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/northwind/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/northwind/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/northwind/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/home-tcp/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/home-tcp/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/home-tcp/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "ST/home-tcp/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Hot/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home/Hot/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Hot/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "HT/home-tcp/Hot/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Hot/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Hot/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Hot/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "S/northwind/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "S/northwind/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "S/northwind/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "S/northwind/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "H/home/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "H/home/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "H/home/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "H/home/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "H/home/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "T/home-tcp/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "T/home-tcp/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "T/home-tcp/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "T/home-tcp/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "T/home-tcp/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/northwind/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/northwind/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/northwind/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/northwind/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/northwind/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/home/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/home/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/home/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SH/home/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SH/home/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/northwind/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/northwind/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/northwind/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/northwind/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/northwind/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/home-tcp/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/home-tcp/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/home-tcp/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "ST/home-tcp/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "ST/home-tcp/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home/Single/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "HT/home-tcp/Single/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "HT/home-tcp/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home/Single/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:none/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:none/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:none/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:none/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:none/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:none/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:none/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:AweSun/homeprog:none",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:AweSun/homeprog:home",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:AweSun/homeprog:tcp",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:AweSun/homeprog:tcp"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "SHT/home-tcp/Single/direct:AweSun/homeprog:both",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "tun/interface-name-null",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "tun/interface-name-null"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "tun/interface-name-empty",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "tun/interface-name-empty"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "tun/interface-name-utun9",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "tun/interface-name-utun9"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "log/level-debug",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "log/level-debug"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "controller/none-single",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "controller/none-single"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "controller/other-port-and-secret",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "controller/other-port-and-secret"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "rules-dir/absolute",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "rules-dir/absolute"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "X:\\Qingzhou\\data\\rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "rules-dir/absolute-trailing-backslash",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "rules-dir/absolute-trailing-backslash"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "X:\\Qingzhou\\data\\rules\\",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "rules-dir/trailing-slash",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "rules-dir/trailing-slash"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules/",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "rules-dir/empty",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "rules-dir/empty"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "direct/ace-studio/Hot",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "direct/ace-studio/Hot"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "ACE Studio.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "direct/chinese-name/Hot",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "direct/chinese-name/Hot"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "向日葵 15.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "direct/ace-studio/Single",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "direct/ace-studio/Single"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "ACE Studio.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "direct/chinese-name/Single",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "direct/chinese-name/Single"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "向日葵 15.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "direct/max-32",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "direct/max-32"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "app00.exe",
+          "app01.exe",
+          "app02.exe",
+          "app03.exe",
+          "app04.exe",
+          "app05.exe",
+          "app06.exe",
+          "app07.exe",
+          "app08.exe",
+          "app09.exe",
+          "app10.exe",
+          "app11.exe",
+          "app12.exe",
+          "app13.exe",
+          "app14.exe",
+          "app15.exe",
+          "app16.exe",
+          "app17.exe",
+          "app18.exe",
+          "app19.exe",
+          "app20.exe",
+          "app21.exe",
+          "app22.exe",
+          "app23.exe",
+          "app24.exe",
+          "app25.exe",
+          "app26.exe",
+          "app27.exe",
+          "app28.exe",
+          "app29.exe",
+          "app30.exe",
+          "app31.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "direct/upper-case-extension-and-sshd",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "direct/upper-case-extension-and-sshd"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "app.EXE",
+          "sshd.exe",
+          "awesun.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "homeprog/several-per-line",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "homeprog/several-per-line"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "a.exe",
+            "exit": "home-tcp"
+          },
+          {
+            "name": "b.exe",
+            "exit": "home"
+          },
+          {
+            "name": "c.exe",
+            "exit": "home-tcp"
+          },
+          {
+            "name": "d.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "homeprog/several-per-line-single",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "homeprog/several-per-line-single"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "a.exe",
+            "exit": "home-tcp"
+          },
+          {
+            "name": "b.exe",
+            "exit": "home"
+          },
+          {
+            "name": "c.exe",
+            "exit": "home-tcp"
+          },
+          {
+            "name": "d.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "homeprog/selected-line-is-also-a-home-line-single",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "homeprog/selected-line-is-also-a-home-line-single"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "exits/profiles-out-of-order",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "exits/profiles-out-of-order"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "exits/unknown-id-ignored",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "exits/unknown-id-ignored"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "exits/tcp-missing-ss-key-not-loaded",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "exits/tcp-missing-ss-key-not-loaded"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "exits/home-secret-missing-not-loaded",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "exits/home-secret-missing-not-loaded"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "exits/secret-only-no-profile",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "exits/secret-only-no-profile"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "secrets/quoted-and-padded-normalized",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "secrets/quoted-and-padded-normalized"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "secrets/later-set-wins",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "secrets/later-set-wins"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/alpn-null-defaults-h3",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/alpn-null-defaults-h3"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/alpn-empty-defaults-h3",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/alpn-empty-defaults-h3"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/alpn-two",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/alpn-two"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/two-pins",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/two-pins"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/cert-pem-only",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/cert-pem-only"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/cert-pem-crlf-and-padding",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/cert-pem-crlf-and-padding"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/pin-and-pem-pin-wins",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-and-pem-pin-wins"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/empty-pin-list-uses-pem",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/empty-pin-list-uses-pem"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "hy2/pin-not-sha256/empty",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-not-sha256/empty"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": [
+        "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      ]
+    },
+    {
+      "name": "hy2/pin-not-sha256/x",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-not-sha256/x"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": [
+        "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      ]
+    },
+    {
+      "name": "hy2/pin-not-sha256/AAAA",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-not-sha256/AAAA"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": [
+        "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      ]
+    },
+    {
+      "name": "hy2/other-port",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/other-port"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "stls/method-and-utls-null-default",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "stls/method-and-utls-null-default"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "stls/aes-256-firefox",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "stls/aes-256-firefox"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "stls/own-relay-address",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "stls/own-relay-address"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "wg/custom-mtu-keepalive-hot-two-loaded",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "wg/custom-mtu-keepalive-hot-two-loaded"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "wg/custom-mtu-keepalive-hot-alone",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "wg/custom-mtu-keepalive-hot-alone"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "wg/custom-mtu-keepalive-single",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "wg/custom-mtu-keepalive-single"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "wg/single-home-selected-with-tcp-home-line",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "wg/single-home-selected-with-tcp-home-line"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": []
+    },
+    {
+      "name": "servers/all-three-distinct-and-shared",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "servers/all-three-distinct-and-shared"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    },
+    {
+      "name": "servers/ip-with-leading-zero-not-ipv4",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/variants.json",
+        "case": "servers/ip-with-leading-zero-not-ipv4"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": [
+        "TUN 排除在隧道之外的地址必须是 IPv4 的 /32",
+        "WireGuard 出口 northwind 的对端地址必须是 IPv4 地址"
+      ]
+    },
+    {
+      "name": "direct/length-255-ok",
+      "source": "builder output with the inputs the app passes",
+      "base": {
+        "file": "config/errors.json",
+        "case": "direct/length-255-ok"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": []
+    }
+  ]
+}

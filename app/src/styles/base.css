@@ -1,0 +1,332 @@
+/* Global base: reset, window background, type levels, the two materials, focus and press feedback. */
+
+/* Curly quotes and the ellipsis come from the Chinese UI font, so they are full width next to Chinese text.
+   Local font only; nothing is downloaded. */
+/* ("Microsoft YaHei UI" draws these narrow, like Latin; the non-UI face draws them full width.) */
+@font-face {
+  font-family: "QZ CJK Punctuation";
+  src: local("Microsoft YaHei"), local("PingFang SC");
+  font-weight: 400;
+  unicode-range: U+2018-201F, U+2026;
+}
+@font-face {
+  font-family: "QZ CJK Punctuation";
+  src: local("Microsoft YaHei Bold"), local("PingFang SC Semibold");
+  font-weight: 600;
+  unicode-range: U+2018-201F, U+2026;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  line-height: var(--lh-3);
+  font-weight: var(--fw-regular);
+  color: var(--ink-1);
+  background-color: var(--bg);
+  /* Two static, faint glows in the window corners. No animation, no state color. */
+  background-image:
+    radial-gradient(circle 60vw at 12% -10%, var(--glow-a), transparent),
+    radial-gradient(circle 55vw at 95% 105%, var(--glow-b), transparent);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* The alert bubble window is transparent: neither html nor body may paint a background. */
+html.transparent-window,
+html.transparent-window body {
+  background: transparent;
+}
+/* A dark color scheme on the root could make Chromium paint a dark canvas behind it; the bubble has no scrolling or form controls that need it. */
+html.transparent-window {
+  color-scheme: normal;
+}
+
+#app {
+  height: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+ul,
+ol,
+li,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* ---------- Type levels ---------- */
+.t1 {
+  font-size: var(--fs-1);
+  line-height: var(--lh-1);
+  font-weight: var(--fw-strong);
+  color: var(--ink-1);
+}
+.t2 {
+  font-size: var(--fs-2);
+  line-height: var(--lh-2);
+  font-weight: var(--fw-strong);
+  color: var(--ink-1);
+}
+.t3 {
+  font-size: var(--fs-3);
+  line-height: var(--lh-3);
+  font-weight: var(--fw-regular);
+  color: var(--ink-1);
+}
+.t4 {
+  font-size: var(--fs-4);
+  line-height: var(--lh-4);
+  font-weight: var(--fw-regular);
+  color: var(--ink-2);
+}
+.strong {
+  font-weight: var(--fw-strong);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--ink-2);
+}
+.truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tone-ok {
+  color: var(--ok-text);
+}
+.tone-warn {
+  color: var(--warn-text);
+}
+.tone-danger {
+  color: var(--danger-text);
+}
+.tone-accent {
+  color: var(--accent-text);
+}
+.sr-only {
+  position: absolute;
+  width: var(--hairline);
+  height: var(--hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Materials ---------- */
+
+/* Frosted glass: large content panels only. Never nested, never next to another without a gap. */
+.frosted {
+  background: var(--frosted-fill);
+  -webkit-backdrop-filter: blur(var(--blur-frosted));
+  backdrop-filter: blur(var(--blur-frosted));
+  border: var(--hairline) solid var(--frosted-line);
+  border-radius: var(--radius-panel);
+}
+
+/* Glass: small interactive pieces. Translucent with a thin bright edge, no blur. */
+.glass {
+  background: var(--glass-fill);
+  border: var(--hairline) solid var(--glass-line);
+  box-shadow: var(--edge-glass);
+}
+
+/* Opaque floating surface (menus inside the window). Solid so it never stacks a second blur. */
+.solid-float {
+  background: var(--solid-fill);
+  border: var(--hairline) solid var(--glass-line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-s1);
+}
+
+/* ---------- Focus: a 2px accent ring offset by 2px, keyboard only. ---------- */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+  transition: outline-color var(--dur-fast) var(--ease-out);
+}
+
+/* ---------- Press feedback (set on pointerdown by the `press` attachment). ---------- */
+.pressable {
+  transform-origin: center;
+  transition:
+    transform var(--dur-release) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-mid) var(--ease-out),
+    opacity var(--dur-mid) var(--ease-out);
+}
+.pressable[data-pressed] {
+  transform: scale(var(--press-scale));
+  transition:
+    transform var(--dur-press) var(--ease-press),
+    background-color var(--dur-press) var(--ease-press);
+}
+.pressable.row-press[data-pressed] {
+  transform: scale(var(--press-scale-row));
+}
+
+/* ---------- Scrollbars ---------- */
+.scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-line) transparent;
+}
+
+/* ---------- Forced colors (Windows high contrast) ---------- */
+@media (forced-colors: active) {
+  body {
+    background-image: none;
+  }
+  .frosted,
+  .glass,
+  .solid-float {
+    background: Canvas;
+    border-color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* ---------- Hover and press overlay (fades in on hover, deepens on press) ---------- */
+.hoverable {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+}
+.hoverable::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--hover);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.hoverable:hover::before {
+  opacity: 1;
+}
+.hoverable[data-pressed]::before {
+  opacity: 1;
+  background: var(--press);
+  transition-duration: var(--dur-press);
+}
+.hoverable:disabled,
+.hoverable[aria-disabled="true"]:not([aria-busy="true"]) {
+  cursor: default;
+  opacity: var(--disabled-opacity);
+}
+.hoverable:disabled::before,
+.hoverable[aria-disabled="true"]::before,
+.hoverable[aria-busy="true"]::before {
+  display: none;
+}
+
+/* ---------- Entry animations (CSS, so they always complete even if a render batch is interrupted) ---------- */
+@keyframes qz-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-shift));
+  }
+}
+@keyframes qz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-shift));
+  }
+}
+.enter {
+  animation: qz-enter var(--dur-mid) var(--ease-out) both;
+}
+.enter-slow {
+  animation: qz-enter var(--dur-slow) var(--ease-out) both;
+}
+.rise {
+  animation: qz-rise var(--dur-slow) var(--ease-out) both;
+}
+
+/*
+ * ---------- Blocks that open and close in the flow ----------
+ * Entry: .expand grows from no height to its own height (grid rows 0fr to 1fr) while fading in.
+ * Exit: the `collapse` transition in lib/ui/motion.ts. The single child is clipped, leaving room
+ * for focus rings; nothing inside these blocks opens a pop-up menu.
+ */
+@keyframes qz-expand {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.expand {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: qz-expand var(--dur-mid) var(--ease-out) both;
+}
+.expand > * {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--focus-room);
+}
+
+/* ---------- Under reduced motion spinners stop turning and pulse instead (0ms elsewhere: no pulse). ---------- */
+@keyframes qz-pulse {
+  to {
+    opacity: var(--pulse-low);
+  }
+}
+.pulse {
+  animation: qz-pulse var(--dur-pulse) var(--ease-pulse) infinite alternate;
+}

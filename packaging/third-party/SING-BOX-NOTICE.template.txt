@@ -1,0 +1,60 @@
+关于随轻舟分发的 sing-box
+==========================
+
+轻舟安装目录下的 core\sing-box.exe 是第三方程序 sing-box，未经任何修改，原样取自上游的正式发布。
+
+  程序：      sing-box {{VERSION}}
+  上游仓库：  {{REPOSITORY}}
+  发布标签：  {{TAG}}
+  发布文件：  {{ARCHIVE}}
+              SHA-256 {{ARCHIVE_SHA256}}
+  其中程序：  sing-box.exe
+              SHA-256 {{EXE_SHA256}}
+  许可证：    GNU 通用公共许可证第 3 版或任何更新版本（GPL-3.0-or-later）。
+              上游的版权与授权声明（含上游关于名称使用的附加说明）见同目录的 LICENSE-sing-box.txt，
+              许可证条款全文见同目录的 GPL-3.0.txt。
+
+它与轻舟的关系
+--------------
+sing-box 是一个独立的程序，以单独的进程运行。轻舟的后台服务只是启动它、通过标准输入把配置交给它、
+读取它的输出，并在需要时让它退出；轻舟没有修改它，也没有把它的代码链接进轻舟自己的程序。
+轻舟自身的许可证不适用于 sing-box，sing-box 的许可证也不延及轻舟的其他部分。
+轻舟不是 sing-box 的一部分；本说明及轻舟的其他文字提到 sing-box 的名称，只为注明所用程序的出处，
+不表示 sing-box 的作者认可、支持轻舟或与轻舟有关联。
+
+上游发布压缩包里除 sing-box.exe 外还有 LICENSE（即同目录的 LICENSE-sing-box.txt）和 libcronet.dll，
+后者没有随轻舟分发。
+
+sing-box 内嵌的 Wintun 驱动
+--------------------------
+sing-box 的 Windows 版程序里内嵌了 WireGuard LLC 的 Wintun 驱动（wintun.dll），用于建立虚拟网卡。
+它随 sing-box.exe 原样分发，未作修改，按 WireGuard LLC 的 Wintun 预编译文件许可
+（Prebuilt Binaries License）提供，许可原文见：
+
+  https://git.zx2c4.com/wintun/tree/prebuilt-binaries-license.txt
+
+Wintun 的源码按 GPL-2.0 发布，见 https://git.zx2c4.com/wintun/ 。这里提到 WireGuard、Wintun 的名称
+只为注明出处，不表示 WireGuard LLC 或 Wintun 项目认可、支持轻舟或 sing-box。
+
+获取对应源码
+------------
+sing-box {{VERSION}} 的完整对应源码（含编译所需的全部依赖源码）与本安装包放在同一个发布页：
+
+  {{RELEASE_PAGE}}
+
+文件名：{{SOURCE_ARCHIVE}}
+SHA-256：{{SOURCE_SHA256}}
+
+这个源码包是上面那个发布标签的源码，加上执行 go mod vendor 得到的各依赖模块的源码（在包内的 vendor 目录）。
+从上游仓库按该发布标签也能取得 sing-box 自身的源码（不含依赖）。上述发布页对源码的提供期限不短于对本版本
+安装包的提供期限，且至少保留三年。
+
+你可以依照 GPL 的条款自由地运行、研究、修改和再分发 sing-box。没有任何担保，详见许可证全文第 15、16 条。
+
+换用自己编译或修改过的 sing-box
+-------------------------------
+你可以换上自己编译或修改过的 sing-box，但不能只把 core\sing-box.exe 换成别的文件：轻舟的后台服务以
+系统权限（SYSTEM）启动网络核心，为防止核心被换成别的程序，后台服务程序里编进了上面那个 sing-box.exe 的
+SHA-256，文件对不上，后台服务就不会运行。轻舟本身按 Apache License 2.0 开源，换核心的办法是用你自己的
+sing-box.exe 的 SHA-256 重新编译轻舟的后台服务，再把两个文件一起换上（或重新打安装包）。具体步骤见轻舟
+源码里 packaging\README.md 的“换用自己编译或修改过的 sing-box”一节。

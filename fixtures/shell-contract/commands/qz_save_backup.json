@@ -1,0 +1,71 @@
+{
+  "args": [
+    {
+      "file": {
+        "export_id": "backup-1",
+        "file_name": "轻舟备份-20261216-102105.qzbackup",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size_bytes": 21408
+      }
+    }
+  ],
+  "name": "qz_save_backup",
+  "refused_args": [
+    {
+      "file": {
+        "export_id": "backup-1",
+        "file_name": "qingzhou-diagnostics-20261216.zip",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size_bytes": 21408
+      }
+    },
+    {
+      "file": {
+        "export_id": "backup-1",
+        "file_name": "轻舟备份-20261216-102105.qzbackup",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size_bytes": 1572865
+      }
+    }
+  ],
+  "rejects": [
+    {
+      "code": "invalid_request",
+      "source": "shell"
+    },
+    {
+      "code": "service_unavailable",
+      "source": "shell"
+    },
+    {
+      "code": "timeout",
+      "source": "shell"
+    },
+    {
+      "error": {
+        "code": "not_found",
+        "detail": null,
+        "message": "服务写好的原文。"
+      },
+      "source": "service"
+    },
+    {
+      "code": "transfer_failed",
+      "message": "备份没有完整取回，请重新导出。",
+      "source": "shell"
+    },
+    {
+      "code": "save_failed",
+      "message": "备份没能存到下载文件夹。",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    {
+      "file_name": "轻舟备份-20261216-102105-2.qzbackup"
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}

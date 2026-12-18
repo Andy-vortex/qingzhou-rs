@@ -1,0 +1,46 @@
+{
+  "args": [],
+  "name": "qz_shell_info",
+  "refused_args": [],
+  "rejects": [],
+  "returns": [
+    {
+      "elevated": false,
+      "legacy_running": true,
+      "other_account": false,
+      "shell_version": "1.2.3",
+      "window_visible": true
+    },
+    {
+      "elevated": false,
+      "legacy_running": false,
+      "other_account": false,
+      "shell_version": "1.2.3",
+      "window_visible": true
+    },
+    {
+      "elevated": true,
+      "legacy_running": false,
+      "other_account": false,
+      "shell_version": "1.2.3",
+      "window_visible": true
+    },
+    {
+      "elevated": true,
+      "legacy_running": false,
+      "other_account": true,
+      "shell_version": "1.2.3",
+      "window_visible": true
+    },
+    {
+      "elevated": false,
+      "legacy_running": false,
+      "other_account": false,
+      "shell_version": "1.2.3",
+      "window_visible": false
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}

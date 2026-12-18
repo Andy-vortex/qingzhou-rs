@@ -1,0 +1,29 @@
+{
+  "args": [],
+  "name": "qz_pick_program",
+  "refused_args": [],
+  "rejects": [
+    {
+      "code": "invalid_request",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    null,
+    {
+      "name": "MyTool.exe",
+      "place": "local"
+    },
+    {
+      "name": "notepad.exe",
+      "place": "windows"
+    },
+    {
+      "name": "Tool.EXE",
+      "place": "network"
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}

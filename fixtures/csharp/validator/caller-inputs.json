@@ -1,0 +1,825 @@
+{
+  "format": "qingzhou-golden/1",
+  "category": "validator",
+  "generator": "previous-generation C# implementation (Qingzhou.Core), real code paths, no hand-written expectations",
+  "notes": [
+    "Each case: base (a config case: file + name) + patch (RFC 6902 subset: add/remove/replace, JSON Pointer paths, '-' appends, array 'add' inserts) applied to base.output.config, then ConfigValidator.Validate(patched, inputs...).",
+    "inputs.loaded_exits entries are either an exit id (take that profile from the base case's input.exits) or a full profile (when a test changed it).",
+    "inputs.home_programs null and [] behave the same (homePrograms ??= []).",
+    "problems is the validator's list in order (messages are compared verbatim by the tests); exception is present instead when the validator threw.",
+    "The validator ran on the patched, parsed JSON (as the app runs it on the text it hands to the core). Patch values that would have carried a local path or a non-documentation address were rewritten (patch_values_rewritten) before validation; the result is for the rewritten patch.",
+    "test_expectation is what the C# test asserted for this mutation (contains / prefix / starts_with_any / exact_set / nonempty / empty); matches_test_expectation says whether the recorded problems satisfy it.",
+    "Mutations come from the C# tests' own mutation tables (ConfigTests.*, TcpExitTests.Mutations) run against the same base configs those tests use; inline test mutations were re-typed."
+  ],
+  "case_count": 23,
+  "cases": [
+    {
+      "name": "ConfigTests.No_direct_programs_means_no_process_rule :: caller expects AweSun @ SHT/northwind/Hot/direct:none/homeprog:none",
+      "source": "ConfigTests.No_direct_programs_means_no_process_rule",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/northwind/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.No_direct_programs_means_no_process_rule :: caller expects AweSun @ SHT/home/Hot/direct:none/homeprog:none",
+      "source": "ConfigTests.No_direct_programs_means_no_process_rule",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.No_direct_programs_means_no_process_rule :: caller expects AweSun @ SHT/home-tcp/Hot/direct:none/homeprog:none",
+      "source": "ConfigTests.No_direct_programs_means_no_process_rule",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.No_direct_programs_means_no_process_rule :: caller expects AweSun @ SHT/northwind/Single/direct:none/homeprog:none",
+      "source": "ConfigTests.No_direct_programs_means_no_process_rule",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.No_direct_programs_means_no_process_rule :: caller expects AweSun @ SHT/home/Single/direct:none/homeprog:none",
+      "source": "ConfigTests.No_direct_programs_means_no_process_rule",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.No_direct_programs_means_no_process_rule :: caller expects AweSun @ SHT/home-tcp/Single/direct:none/homeprog:none",
+      "source": "ConfigTests.No_direct_programs_means_no_process_rule",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/home-tcp/Single/direct:none/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_program_list_the_caller_gives :: caller has only AweSun.exe @ SHT/home-tcp/Hot/direct:AweSun/homeprog:none",
+      "source": "ConfigTests.Validator_checks_the_program_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [
+          "AweSun.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "只有局域网、geoip-cn、cn-extra 与设置里的直连程序允许直连"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_program_list_the_caller_gives :: caller has no programs @ SHT/home-tcp/Hot/direct:AweSun/homeprog:none",
+      "source": "ConfigTests.Validator_checks_the_program_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SHT/home-tcp/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home-tcp",
+        "direct_programs": [],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "路由规则必须恰好是生成器写的那些、按这个顺序：（拒绝 WireGuard 对端连接）、劫持 DNS、IPv6 拒绝、嗅探、局域网、（直连程序）、国内 DoH/DoT、853、（走翠湖小站的程序）、force-exit、geoip-cn、cn-extra",
+        "只有局域网、geoip-cn、cn-extra 与设置里的直连程序允许直连"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "只有局域网、geoip-cn、cn-extra 与设置里的直连程序允许直连"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_home_list_the_caller_gives :: caller lists one home program @ SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "ConfigTests.Validator_checks_the_home_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "853 拦截与强制出口域名之间只能有走翠湖小站的程序规则",
+        "路由规则只能指向直连或所选出口（走翠湖小站的程序规则除外）",
+        "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_home_list_the_caller_gives :: home program also direct @ SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "ConfigTests.Validator_checks_the_home_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe",
+          "example.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": [
+        "走翠湖小站的程序必须是能直连的程序名，不重复、最多 32 个、不在直连程序里，线路是已加载的翠湖小站或翠湖小站 · TCP",
+        "直连程序规则必须恰好一条，程序名与设置里的直连程序完全一致",
+        "直连程序规则必须紧接在局域网直连之后、国内 DoH/DoT 拦截之前",
+        "只有局域网、geoip-cn、cn-extra 与设置里的直连程序允许直连"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "走翠湖小站的程序必须是能直连的程序名，不重复、最多 32 个、不在直连程序里，线路是已加载的翠湖小站或翠湖小站 · TCP"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_home_list_the_caller_gives :: home line not a home exit @ SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "ConfigTests.Validator_checks_the_home_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "northwind"
+          }
+        ]
+      },
+      "problems": [
+        "走翠湖小站的程序必须是能直连的程序名，不重复、最多 32 个、不在直连程序里，线路是已加载的翠湖小站或翠湖小站 · TCP",
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "路由规则只能指向直连或所选出口（走翠湖小站的程序规则除外）",
+        "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "走翠湖小站的程序必须是能直连的程序名，不重复、最多 32 个、不在直连程序里，线路是已加载的翠湖小站或翠湖小站 · TCP"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_home_list_the_caller_gives :: home line not loaded @ SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "ConfigTests.Validator_checks_the_home_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "problems": [
+        "走翠湖小站的程序必须是能直连的程序名，不重复、最多 32 个、不在直连程序里，线路是已加载的翠湖小站或翠湖小站 · TCP",
+        "存在未登记的出站",
+        "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "走翠湖小站的程序必须是能直连的程序名，不重复、最多 32 个、不在直连程序里，线路是已加载的翠湖小站或翠湖小站 · TCP"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_home_list_the_caller_gives :: single mode loads an unused line @ SHT/northwind/Single/direct:AweSun/homeprog:home",
+      "source": "ConfigTests.Validator_checks_the_home_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:home"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": [
+        "缺少出口 home-tcp",
+        "出口 home-tcp 必须是 shadowsocks 出站，不能换成选择器、直连或别的类型",
+        "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路",
+        "TCP 备用线 home-tcp 必须只经 ShadowTLS 连接",
+        "TCP 备用线缺少 Shadowsocks 密钥",
+        "TCP 备用线 home-tcp 的 ShadowTLS 必须直连中转服务器",
+        "TCP 备用线必须用 ShadowTLS v3 且有密码",
+        "TCP 备用线必须启用 TLS 并指定握手站点",
+        "TCP 备用线 home-tcp 必须用 Shadowsocks 2022 加密，字段必须是生成器写的那些",
+        "TCP 备用线 home-tcp 的 ShadowTLS 只能连 198.51.100.20:443，字段必须是生成器写的那些"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Validator_checks_the_home_list_the_caller_gives :: caller passes no home list @ SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "ConfigTests.Validator_checks_the_home_list_the_caller_gives",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致",
+        "853 拦截与强制出口域名之间只能有走翠湖小站的程序规则",
+        "路由规则只能指向直连或所选出口（走翠湖小站的程序规则除外）",
+        "路由规则只能指向直连或所选出口（走翠湖小站的程序规则除外）",
+        "存在未登记的出站",
+        "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "走翠湖小站的程序规则必须紧接在 853 拦截之后，每条线路一条，程序名与设置里的完全一致"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "extra :: home_programs null equals empty list @ SH/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "extra",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": []
+      },
+      "problems": [],
+      "test_expectation": {
+        "kind": "empty",
+        "value": null
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "extra :: selected exit differs from the config @ SH/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "extra",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "选择器默认值必须是所选出口"
+      ],
+      "test_expectation": {
+        "kind": "nonempty",
+        "value": null
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "extra :: mode Single for a hot config @ SH/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "extra",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "海外流量的默认出口必须是所选出口",
+        "DNS 服务器 dns-remote 必须经所选出口",
+        "DNS 服务器必须恰好是 dns-cn（223.5.5.5 的 DoH）和 dns-remote（1.1.1.1 的 DoH，经所选出口）",
+        "强制出口域名必须走所选出口",
+        "路由规则只能指向直连或所选出口（走翠湖小站的程序规则除外）",
+        "单出口模式不应包含选择器",
+        "单出口模式只能加载所选出口和走翠湖小站的程序用到的线路"
+      ],
+      "test_expectation": {
+        "kind": "nonempty",
+        "value": null
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "extra :: other rules directory @ SH/northwind/Hot/direct:AweSun/homeprog:none",
+      "source": "extra",
+      "base": {
+        "file": "config/matrix-hot.json",
+        "case": "SH/northwind/Hot/direct:AweSun/homeprog:none"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "X:\\elsewhere",
+        "home_programs": null
+      },
+      "problems": [
+        "geoip-cn 必须是数据文件夹里的本地二进制规则文件 geoip-cn.srs",
+        "geosite-cn 必须是数据文件夹里的本地二进制规则文件 geosite-cn.srs"
+      ],
+      "test_expectation": {
+        "kind": "nonempty",
+        "value": null
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "extra :: rules directory with trailing backslash vs without @ rules-dir/absolute",
+      "source": "extra",
+      "base": {
+        "file": "config/variants.json",
+        "case": "rules-dir/absolute"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home"
+        ],
+        "mode": "Hot",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "X:\\Qingzhou\\data\\rules\\",
+        "home_programs": null
+      },
+      "problems": [],
+      "test_expectation": {
+        "kind": "empty",
+        "value": null
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "extra :: home programs listed in another order @ SHT/northwind/Single/direct:AweSun/homeprog:both",
+      "source": "extra",
+      "base": {
+        "file": "config/matrix-single.json",
+        "case": "SHT/northwind/Single/direct:AweSun/homeprog:both"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "mode": "Single",
+        "selected_exit": "northwind",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          },
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "problems": [],
+      "test_expectation": {
+        "kind": "empty",
+        "value": null
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Home_pins_must_be_sha256_keys :: empty @ hy2/pin-not-sha256/empty",
+      "source": "ConfigTests.Home_pins_must_be_sha256_keys",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-not-sha256/empty"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Home_pins_must_be_sha256_keys :: x @ hy2/pin-not-sha256/x",
+      "source": "ConfigTests.Home_pins_must_be_sha256_keys",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-not-sha256/x"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      },
+      "matches_test_expectation": true
+    },
+    {
+      "name": "ConfigTests.Home_pins_must_be_sha256_keys :: AAAA @ hy2/pin-not-sha256/AAAA",
+      "source": "ConfigTests.Home_pins_must_be_sha256_keys",
+      "base": {
+        "file": "config/variants.json",
+        "case": "hy2/pin-not-sha256/AAAA"
+      },
+      "patch": [],
+      "inputs": {
+        "loaded_exits": [
+          "home"
+        ],
+        "mode": "Single",
+        "selected_exit": "home",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "rules_directory": "rules",
+        "home_programs": null
+      },
+      "problems": [
+        "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      ],
+      "test_expectation": {
+        "kind": "contains",
+        "value": "家宽出口 home 固定的证书必须和出口设置里的一致（公钥指纹是 SHA-256 的 base64）"
+      },
+      "matches_test_expectation": true
+    }
+  ]
+}

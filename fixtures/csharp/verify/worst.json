@@ -1,0 +1,372 @@
+{
+  "format": "qingzhou-golden/1",
+  "category": "verify",
+  "generator": "previous-generation C# implementation (Qingzhou.Core), real code paths, no hand-written expectations",
+  "notes": [
+    "VerificationResult computed properties on hand-made finding lists: Overall = max verdict (Ok when empty); ExitConfirmed = has EXIT_OK or COLOCATED and Overall < Danger; Worst = highest verdict >= Warning, then Priority index (unknown codes after all known ones), stable in list order.",
+    "Messages are code#index so ties show which entry was picked."
+  ],
+  "case_count": 14,
+  "cases": [
+    {
+      "name": "empty",
+      "input": {
+        "findings": []
+      },
+      "output": {
+        "overall": "Ok",
+        "exit_confirmed": false,
+        "worst": null,
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "exit-probe-beats-dns",
+      "input": {
+        "findings": [
+          {
+            "code": "DNS_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DNS_PROBE_FAILED#0"
+          },
+          {
+            "code": "DNS_BYPASS",
+            "verdict": "Warning",
+            "message": "DNS_BYPASS#1"
+          },
+          {
+            "code": "EXIT_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "EXIT_PROBE_FAILED#2"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "EXIT_PROBE_FAILED",
+          "verdict": "Warning",
+          "message": "EXIT_PROBE_FAILED#2"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "china-beats-domain-and-dns",
+      "input": {
+        "findings": [
+          {
+            "code": "DNS_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DNS_PROBE_FAILED#0"
+          },
+          {
+            "code": "DOMAIN_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DOMAIN_PROBE_FAILED#1"
+          },
+          {
+            "code": "CHINA_UNREACHABLE",
+            "verdict": "Warning",
+            "message": "CHINA_UNREACHABLE#2"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "CHINA_UNREACHABLE",
+          "verdict": "Warning",
+          "message": "CHINA_UNREACHABLE#2"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "bypass-beats-domain-probe",
+      "input": {
+        "findings": [
+          {
+            "code": "DNS_BYPASS",
+            "verdict": "Warning",
+            "message": "DNS_BYPASS#0"
+          },
+          {
+            "code": "DOMAIN_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DOMAIN_PROBE_FAILED#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "DNS_BYPASS",
+          "verdict": "Warning",
+          "message": "DNS_BYPASS#0"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "domain-probe-beats-dns-probe",
+      "input": {
+        "findings": [
+          {
+            "code": "DNS_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DNS_PROBE_FAILED#0"
+          },
+          {
+            "code": "DOMAIN_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DOMAIN_PROBE_FAILED#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "DOMAIN_PROBE_FAILED",
+          "verdict": "Warning",
+          "message": "DOMAIN_PROBE_FAILED#1"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "danger-beats-warning",
+      "input": {
+        "findings": [
+          {
+            "code": "EXIT_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "EXIT_PROBE_FAILED#0"
+          },
+          {
+            "code": "EXIT_UNREACHABLE",
+            "verdict": "Danger",
+            "message": "EXIT_UNREACHABLE#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Danger",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "EXIT_UNREACHABLE",
+          "verdict": "Danger",
+          "message": "EXIT_UNREACHABLE#1"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "mismatch-beats-domain-mismatch",
+      "input": {
+        "findings": [
+          {
+            "code": "DOMAIN_EXIT_MISMATCH",
+            "verdict": "Danger",
+            "message": "DOMAIN_EXIT_MISMATCH#0"
+          },
+          {
+            "code": "EXIT_MISMATCH",
+            "verdict": "Danger",
+            "message": "EXIT_MISMATCH#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Danger",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "EXIT_MISMATCH",
+          "verdict": "Danger",
+          "message": "EXIT_MISMATCH#1"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "unknown-after-known",
+      "input": {
+        "findings": [
+          {
+            "code": "SOMETHING_NEW",
+            "verdict": "Warning",
+            "message": "SOMETHING_NEW#0"
+          },
+          {
+            "code": "DNS_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DNS_PROBE_FAILED#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "DNS_PROBE_FAILED",
+          "verdict": "Warning",
+          "message": "DNS_PROBE_FAILED#1"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "unknowns-keep-order",
+      "input": {
+        "findings": [
+          {
+            "code": "NEW_A",
+            "verdict": "Warning",
+            "message": "NEW_A#0"
+          },
+          {
+            "code": "NEW_B",
+            "verdict": "Warning",
+            "message": "NEW_B#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "NEW_A",
+          "verdict": "Warning",
+          "message": "NEW_A#0"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "ok-and-info-have-no-worst",
+      "input": {
+        "findings": [
+          {
+            "code": "EXIT_OK",
+            "verdict": "Ok",
+            "message": "EXIT_OK#0"
+          },
+          {
+            "code": "COLOCATED",
+            "verdict": "Info",
+            "message": "COLOCATED#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Info",
+        "exit_confirmed": true,
+        "worst": null,
+        "has_exit_ok": true
+      }
+    },
+    {
+      "name": "colocated-with-warning-confirmed",
+      "input": {
+        "findings": [
+          {
+            "code": "COLOCATED",
+            "verdict": "Info",
+            "message": "COLOCATED#0"
+          },
+          {
+            "code": "DNS_PROBE_FAILED",
+            "verdict": "Warning",
+            "message": "DNS_PROBE_FAILED#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": true,
+        "worst": {
+          "code": "DNS_PROBE_FAILED",
+          "verdict": "Warning",
+          "message": "DNS_PROBE_FAILED#1"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "exit-ok-with-danger-not-confirmed",
+      "input": {
+        "findings": [
+          {
+            "code": "EXIT_OK",
+            "verdict": "Ok",
+            "message": "EXIT_OK#0"
+          },
+          {
+            "code": "DOMAIN_EXIT_MISMATCH",
+            "verdict": "Danger",
+            "message": "DOMAIN_EXIT_MISMATCH#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Danger",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "DOMAIN_EXIT_MISMATCH",
+          "verdict": "Danger",
+          "message": "DOMAIN_EXIT_MISMATCH#1"
+        },
+        "has_exit_ok": true
+      }
+    },
+    {
+      "name": "duplicate-codes-first-wins",
+      "input": {
+        "findings": [
+          {
+            "code": "DNS_BYPASS",
+            "verdict": "Warning",
+            "message": "DNS_BYPASS#0"
+          },
+          {
+            "code": "DNS_BYPASS",
+            "verdict": "Warning",
+            "message": "DNS_BYPASS#1"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Warning",
+        "exit_confirmed": false,
+        "worst": {
+          "code": "DNS_BYPASS",
+          "verdict": "Warning",
+          "message": "DNS_BYPASS#0"
+        },
+        "has_exit_ok": false
+      }
+    },
+    {
+      "name": "info-only",
+      "input": {
+        "findings": [
+          {
+            "code": "COLOCATED",
+            "verdict": "Info",
+            "message": "COLOCATED#0"
+          }
+        ]
+      },
+      "output": {
+        "overall": "Info",
+        "exit_confirmed": true,
+        "worst": null,
+        "has_exit_ok": false
+      }
+    }
+  ]
+}

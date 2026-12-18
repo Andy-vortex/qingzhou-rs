@@ -1,0 +1,12 @@
+# Static C runtime for every Windows MSVC build in this repository, so that what `cargo build` produces during
+# development links the same way as the release build.
+#
+# - The background service runs as SYSTEM at boot and must not depend on the Visual C++ runtime being installed.
+# - The UI (tauri-build's static_vcruntime, on by default) still links the Universal CRT dynamically; that part is
+#   a component of Windows 10/11.
+#
+# Cargo reads this file only when it is started from inside the repository (it looks at the current directory, not
+# at --manifest-path). The RUSTFLAGS and CARGO_ENCODED_RUSTFLAGS environment variables replace these flags
+# entirely; packaging/build.ps1 refuses to run when either is set.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

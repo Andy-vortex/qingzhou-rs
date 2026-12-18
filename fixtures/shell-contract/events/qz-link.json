@@ -1,0 +1,89 @@
+{
+  "name": "qz:link",
+  "payloads": [
+    {
+      "access": null,
+      "service_version": null,
+      "state": "connecting"
+    },
+    {
+      "access": {
+        "level": "full",
+        "managed": false,
+        "shared_control": false
+      },
+      "service_version": "1.2.3",
+      "state": "ready"
+    },
+    {
+      "access": {
+        "level": "full",
+        "managed": true,
+        "shared_control": false
+      },
+      "service_version": "1.2.3",
+      "state": "ready"
+    },
+    {
+      "access": {
+        "level": "full",
+        "managed": true,
+        "shared_control": true
+      },
+      "service_version": "1.2.3",
+      "state": "ready"
+    },
+    {
+      "access": {
+        "level": "guest",
+        "managed": false,
+        "shared_control": false
+      },
+      "service_version": "1.2.3",
+      "state": "ready"
+    },
+    {
+      "access": {
+        "level": "guest",
+        "managed": true,
+        "shared_control": false
+      },
+      "service_version": "1.2.3",
+      "state": "ready"
+    },
+    {
+      "access": {
+        "level": "guest",
+        "managed": true,
+        "shared_control": true
+      },
+      "service_version": "1.2.3",
+      "state": "ready"
+    },
+    {
+      "access": {
+        "level": "full",
+        "managed": false,
+        "shared_control": false
+      },
+      "service_version": null,
+      "state": "ready"
+    },
+    {
+      "access": null,
+      "service_version": null,
+      "state": "unavailable"
+    },
+    {
+      "access": null,
+      "service_version": "1.2.3",
+      "state": "incompatible"
+    },
+    {
+      "access": null,
+      "service_version": null,
+      "state": "incompatible"
+    }
+  ],
+  "window": "main"
+}

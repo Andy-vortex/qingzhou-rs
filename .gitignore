@@ -1,0 +1,40 @@
+# Rust build output
+/.target/
+target/
+**/*.rs.bk
+
+# Front-end build output and dependencies
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Tauri generated files
+app/src-tauri/gen/schemas/
+
+# Packaging output
+/release/
+
+# Local runtime data at the repository root (never commit user data or secrets)
+/data/
+.env
+.env.*
+
+# Logs, signing certificates and private keys
+*.log
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Local assistant settings
+.claude/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+

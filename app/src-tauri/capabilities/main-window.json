@@ -1,0 +1,30 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "Main window: forward protocol requests, read and retry the service link, listen to shell events, and drive the custom title bar. No shell, file system, HTTP or other plugins. Downloads are refused except one case handled by the shell, not granted here: a blob: URL of the app's own origin (the diagnostics package) is saved to the user's Downloads folder under a checked, non-overwriting name. qz_reveal_download can only show a file the shell itself saved this session, named by file name, never a path from the page. qz_pick_program shows the system's open-file dialog for .exe files and returns only the file name and whether it lives locally, in the Windows directory or on the network. qz_service_probe only queries the background service's registration, state and pipe. qz_user_guide returns the text of the user guide the shell reads from its own installation directory; the page names no path. qz_save_backup fetches an exported backup from the service itself and saves it to the Downloads folder (only .qzbackup names, never overwriting); qz_pick_backup shows the system's open-file dialog and returns the chosen file's name and text, never its path. qz_get_autostart and qz_set_autostart read and change only the current Windows account's own start-up entry.",
+  "local": true,
+  "windows": ["main"],
+  "platforms": ["windows"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close",
+    "allow-qz-request",
+    "allow-qz-link",
+    "allow-qz-retry-link",
+    "allow-qz-shell-info",
+    "allow-qz-reveal-download",
+    "allow-qz-pick-program",
+    "allow-qz-service-probe",
+    "allow-qz-user-guide",
+    "allow-qz-save-backup",
+    "allow-qz-pick-backup",
+    "allow-qz-get-autostart",
+    "allow-qz-set-autostart"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "args": [],
+  "name": "qz_service_probe",
+  "refused_args": [],
+  "rejects": [],
+  "returns": [
+    {
+      "installed": false,
+      "pipe": false,
+      "start_type": "unknown",
+      "state": "unknown"
+    },
+    {
+      "installed": true,
+      "pipe": true,
+      "start_type": "auto",
+      "state": "running"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_type": "manual",
+      "state": "stopped"
+    },
+    {
+      "installed": true,
+      "pipe": true,
+      "start_type": "disabled",
+      "state": "start_pending"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_type": "unknown",
+      "state": "stop_pending"
+    },
+    {
+      "installed": true,
+      "pipe": true,
+      "start_type": "auto",
+      "state": "paused"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_type": "manual",
+      "state": "unknown"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_failure": "core_missing",
+      "start_type": "auto",
+      "state": "stopped"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_failure": "core_mismatch",
+      "start_type": "auto",
+      "state": "stopped"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_failure": "install_dir_unsafe",
+      "start_type": "auto",
+      "state": "stopped"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_failure": "data_dir_unusable",
+      "start_type": "auto",
+      "state": "stopped"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_failure": "data_unreadable",
+      "start_type": "auto",
+      "state": "stopped"
+    },
+    {
+      "installed": true,
+      "pipe": false,
+      "start_failure": "other",
+      "start_type": "auto",
+      "state": "stopped"
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}

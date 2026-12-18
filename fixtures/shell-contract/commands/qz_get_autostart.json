@@ -1,0 +1,13 @@
+{
+  "args": [],
+  "name": "qz_get_autostart",
+  "refused_args": [],
+  "rejects": [],
+  "returns": [
+    true,
+    false
+  ],
+  "windows": [
+    "main"
+  ]
+}

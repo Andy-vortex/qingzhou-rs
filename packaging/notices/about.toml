@@ -1,0 +1,41 @@
+# cargo-about 的配置：列出编译进轻舟程序的 Rust 依赖及其许可证全文。
+# 由 generate-notices.ps1 对界面（app\src-tauri）和服务（crates\qz-service）分别调用。
+#
+# accepted 是允许出现的许可证白名单。依赖里出现不在名单上的许可证时 cargo-about 会报错、构建停止；
+# 这时先确认该许可证能否与按 Apache-2.0 开源发布的轻舟（源码公开，安装包以二进制分发）一起分发，再决定是加进名单还是换掉依赖。
+# 名单里没有 GPL、LGPL、AGPL：它们只应出现在独立分发的 sing-box 上，不应出现在链接进轻舟的依赖里。
+# MPL-2.0 是文件级 copyleft：照原样使用时只需在声明里附许可证、并指明源码可从上游获得；改了这些包的文件，改动的文件要按 MPL-2.0 公开。
+# 带 OR 的表达式由 cargo-about 选名单里的一项（例如 "Unlicense OR MIT" 取 MIT）。
+
+accepted = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+
+# 只看 Windows x64 下真正参与编译的依赖。
+targets = ["x86_64-pc-windows-msvc"]
+
+# 构建期依赖（build.rs 用的）和测试依赖不进入发布的程序。
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+
+# 只用各依赖包自带的许可证文件，不向外部许可证数据库查询，构建结果可重复。
+# cargo-about 0.8 起已去掉向外部数据库（clearlydefined.io）查询的功能，旧的 no-clearly-defined 开关随之取消，
+# 0.9 起再写这一项会被当成依赖包的配置而报错，所以这里不写。
+
+# 本项目自己的 crate（publish = false）不列入第三方声明。
+[private]
+ignore = true

@@ -1,0 +1,32 @@
+[package]
+name = "qz-itest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+description = "Tests only: the interface's real service client against the background service's real request handling, over real named pipes."
+
+# Everything lives in tests/; the library is empty.
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[target.'cfg(windows)'.dev-dependencies]
+async-trait.workspace = true
+qingzhou-app = { path = "../../app/src-tauri" }
+qz-config.workspace = true
+qz-engine.workspace = true
+qz-proto.workspace = true
+qz-service = { path = "../qz-service" }
+qz-store.workspace = true
+qz-winsvc.workspace = true
+qz-winsys.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+tokio-util.workspace = true
+zeroize = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true

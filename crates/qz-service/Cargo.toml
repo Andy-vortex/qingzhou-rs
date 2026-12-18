@@ -1,0 +1,51 @@
+[package]
+name = "qz-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The Qingzhou background service: wires the protocol, session engine, configuration, store, network, diagnostics and Windows hosting crates together."
+
+[lib]
+name = "qz_service"
+path = "src/lib.rs"
+
+[[bin]]
+name = "QingzhouService"
+path = "src/main.rs"
+
+[dependencies]
+async-trait.workspace = true
+# X25519 only (WireGuard public key from the private key); the same build qz-net already uses through rustls.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+base64 = "0.22"
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+getrandom.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["preserve_order"] }
+sha2.workspace = true
+time = { workspace = true, features = ["formatting", "local-offset", "macros"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+tokio-util.workspace = true
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+zeroize = { workspace = true, features = ["std"] }
+
+qz-config.workspace = true
+qz-backup = { path = "../qz-backup" }
+qz-diag.workspace = true
+qz-engine.workspace = true
+qz-net.workspace = true
+qz-node.workspace = true
+qz-proto.workspace = true
+qz-store.workspace = true
+qz-winsvc.workspace = true
+qz-winsys.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time", "net", "test-util"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[lints]
+workspace = true

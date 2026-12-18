@@ -1,0 +1,15 @@
+{{#each overview}}
+* {{{name}}}（{{{id}}}）：{{count}} 个依赖包
+{{/each}}
+
+{{#each licenses}}
+------------------------------------------------------------------------
+{{{name}}}（{{{id}}}）
+适用于：
+{{#each used_by}}
+  {{{crate.name}}} {{{crate.version}}}
+{{/each}}
+
+{{{text}}}
+
+{{/each}}

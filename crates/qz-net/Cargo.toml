@@ -1,0 +1,48 @@
+[package]
+name = "qz-net"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Outbound network access of the Qingzhou background service: exit probes, subscription downloads, the core's loopback controller and line server resolution"
+
+[dependencies]
+# Implements qz-engine's `ProbeTransport` (an `async_trait` trait).
+async-trait.workspace = true
+# HTTP/1.1 framing only (connection-level client API, no pool, no proxy logic).
+hyper = { version = "1.13", default-features = false, features = ["client", "http1"] }
+# `TokioIo`: adapts tokio sockets to hyper's I/O traits.
+hyper-util = { version = "0.1.22", default-features = false, features = ["tokio"] }
+# Request bodies (`Full`) and frame-by-frame reading of response bodies.
+http-body-util = "0.1.5"
+# TLS 1.2 and 1.3 with the aws-lc-rs provider (hybrid post-quantum key exchange preferred).
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
+# TLS over tokio sockets.
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+# Certificate verification against the Windows certificate store (CertGetCertificateChain).
+rustls-platform-verifier = "0.7"
+# Strict parsing of the controller's JSON replies; request bodies.
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+# Error types.
+thiserror.workspace = true
+# Sockets, timers, the one-shot channel that hands resolver results back.
+tokio = { workspace = true, features = ["net", "time", "sync", "rt", "macros"] }
+# The controller secret is wiped from memory when dropped.
+zeroize = { workspace = true, features = ["std"] }
+
+qz-config.workspace = true
+qz-engine.workspace = true
+qz-node.workspace = true
+qz-proto.workspace = true
+
+[dev-dependencies]
+# Throwaway CA and server certificates for the loopback TLS test servers.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "crypto"] }
+# SO_LINGER 0 to make the test servers send a TCP reset.
+socket2 = "0.6"
+tokio = { workspace = true, features = ["net", "time", "sync", "rt", "rt-multi-thread", "macros", "test-util"] }
+
+[lints]
+workspace = true

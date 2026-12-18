@@ -1,0 +1,29 @@
+[package]
+name = "qz-backup"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Backup files of Qingzhou: lines with their secrets, subscriptions, routing and settings, optionally encrypted with a passphrase"
+
+[dependencies]
+# PBKDF2-HMAC-SHA256 and AES-256-GCM. The same build qz-service and rustls already use.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+base64 = "0.22"
+getrandom.workspace = true
+qz-config.workspace = true
+qz-node.workspace = true
+qz-proto.workspace = true
+serde_json.workspace = true
+zeroize = { workspace = true, features = ["std"] }
+
+# The store only exists on Windows; the conversions to and from its types live in `store`.
+[target.'cfg(windows)'.dependencies]
+qz-store.workspace = true
+
+[dev-dependencies]
+qz-node = { workspace = true, features = ["samples"] }
+
+[lints]
+workspace = true

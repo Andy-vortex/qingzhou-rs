@@ -1,0 +1,95 @@
+{
+  "lines": [
+    {
+      "outbound": {
+        "type": "trojan",
+        "tag": "家里中转",
+        "server": "203.0.113.41",
+        "server_port": 443,
+        "password": "fake-password-0123456789",
+        "tls": { "enabled": true, "server_name": "out.example.com", "alpn": ["h2"] },
+        "transport": { "type": "ws", "path": "/ws", "headers": { "Host": "cdn.example.com" } }
+      },
+      "name": "家里中转",
+      "verification": { "type": "follow_domain", "domain": "home.example.net", "grace_minutes": 15 },
+      "via_relay": true,
+      "pinned": true,
+      "source": { "origin": "file", "format": "sing_box_json", "base64_wrapped": false }
+    },
+    {
+      "link": "ss://aes-256-gcm:fake-password-0123456789@203.0.113.1:8388#ss-sub",
+      "name": "订阅里的线路",
+      "subscription": 0,
+      "name_edited": true
+    },
+    {
+      "config": {
+        "outbounds": [
+          {
+            "type": "shadowsocks",
+            "tag": "stls",
+            "method": "2022-blake3-aes-256-gcm",
+            "password": "dGVzdC1vbmx5LWZha2Utc3MyMDIyLWtleS0yNTYtMDE=",
+            "network": "tcp",
+            "detour": "stls-tls"
+          },
+          {
+            "type": "shadowtls",
+            "tag": "stls-tls",
+            "server": "198.51.100.3",
+            "server_port": 443,
+            "version": 3,
+            "password": "fake-shadowtls-password",
+            "tls": { "enabled": true, "server_name": "www.example.com", "utls": { "enabled": true, "fingerprint": "firefox" } }
+          }
+        ]
+      },
+      "name": "ShadowTLS 示例"
+    },
+    {
+      "outbound": {
+        "type": "wireguard",
+        "tag": "wg",
+        "mtu": 1420,
+        "address": ["10.7.0.2/32"],
+        "private_key": "dGVzdC1vbmx5LWZha2Utd2ctcHJpdmF0ZS1rZXktMDE=",
+        "peers": [
+          {
+            "address": "203.0.113.7",
+            "port": 51820,
+            "public_key": "dGVzdC1vbmx5LWZha2Utd2ctcHVibGljLWtleS0wMDI=",
+            "allowed_ips": ["0.0.0.0/0"],
+            "persistent_keepalive_interval": 25,
+            "reserved": [1, 2, 3]
+          }
+        ]
+      },
+      "verification": { "type": "fixed", "exits": ["198.51.100.7", "203.0.113.0/24"] }
+    },
+    {
+      "link": "trojan://fake-password-0123456789@203.0.113.40:443?allowInsecure=1#trojan-insecure",
+      "insecure_confirmed": true
+    },
+    {
+      "link": "vless://11111111-2222-4333-8444-555555555555@203.0.113.4:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.example.com&fp=chrome&pbk=dGVzdC1vbmx5LWZha2UtcmVhbGl0eS1wdWJrZXktMDQ&sid=0123abcd#vless-reality",
+      "pinned": false
+    }
+  ],
+  "subscriptions": [
+    { "name": "示例订阅", "url": "https://sub.example.com/link?token=fake-token-0001" }
+  ],
+  "selected": 0,
+  "routing": {
+    "direct_programs": ["example-direct.exe"],
+    "program_lines": [{ "program": "example-app.exe", "line": 3 }]
+  },
+  "settings": {
+    "theme": "dark",
+    "close_to_tray": true,
+    "launch_at_login": false,
+    "connect_on_launch": true,
+    "switch_mode": "restart",
+    "hide_after_connect": false
+  },
+  "ui": { "closedSuggestions": ["awesun.exe|awesun_guard.exe"] }
+}

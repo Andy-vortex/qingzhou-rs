@@ -1,0 +1,38 @@
+轻舟 (Qingzhou)
+Copyright 2026 The Qingzhou Authors
+
+This product is licensed under the Apache License, Version 2.0 (see the LICENSE file).
+本产品按 Apache License 2.0 授权，许可证全文见 LICENSE 文件。
+
+The Qingzhou installer also carries independent third-party components, placed alongside
+Qingzhou as separate files, that are not covered by this license:
+
+- sing-box, licensed under GPL-3.0-or-later. It runs as a separate, unmodified program; its
+  license does not extend to Qingzhou, and the Apache License does not apply to it. The
+  Windows build of sing-box contains the Wintun driver (wintun.dll) of WireGuard LLC,
+  distributed under the Wintun Prebuilt Binaries License.
+- The bundled rule-set data files (geoip-cn.srs, geosite-cn.srs), under their own licenses.
+  geoip-cn.srs is generated from MaxMind GeoLite data: this product includes GeoLite Data
+  created by MaxMind, available from https://www.maxmind.com. geosite-cn.srs is generated
+  from v2fly/domain-list-community (MIT License).
+
+Their notices, license texts and the way to obtain the sing-box source code are in the
+licenses folder of the installation directory.
+
+安装包里另含独立的第三方组件，以单独的文件放在轻舟旁边：sing-box（GPL-3.0-or-later，作为独立进程
+运行、未经修改，不受本许可证约束，它的许可证也不延及轻舟；其 Windows 版内嵌 WireGuard LLC 的
+Wintun 驱动，按 Wintun 预编译文件许可分发）和国内网站名单规则数据（各按其许可证提供；其中
+geoip-cn.srs 由 MaxMind 的 GeoLite 数据生成，geosite-cn.srs 由 v2fly/domain-list-community 生成）。
+它们的声明、许可证全文和 sing-box 源码的获取方式见安装目录的 licenses 文件夹。
+
+A small list of mainland IP ranges compiled into the background service (CN_EXTRA_CIDRS in
+crates/qz-config/src/constants.rs, repeated in its tests) is taken unmodified, as an excerpt
+of 27 lines, from chnroutes.txt of chnroutes2 (https://github.com/misakaio/chnroutes2,
+commit 33efceb4), Copyright (C) 2021 Misaka Network, Inc. That data is licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License as stated in the
+repository's LICENSE file (https://creativecommons.org/licenses/by-sa/4.0/), not under the
+Apache License, and is provided as-is, without warranties (see Section 5 of that license).
+编译进后台服务的一小段国内 IP 网段（crates/qz-config/src/constants.rs 的 CN_EXTRA_CIDRS，测试里
+另有一份）原样摘自 chnroutes2 的 chnroutes.txt（提交 33efceb4，共 27 行，未改动），版权归
+Misaka Network, Inc.（2021）。这段数据按该仓库 LICENSE 文件所写的“知识共享 署名-相同方式共享 4.0
+国际”许可（CC BY-SA 4.0）提供，不按 Apache License 授权，不附带任何担保（见该许可第 5 条）。

@@ -1,0 +1,68 @@
+{
+  "args": [
+    {
+      "request": {
+        "type": "ping"
+      }
+    },
+    {
+      "request": {
+        "line_id": "line-1",
+        "type": "select_line"
+      }
+    }
+  ],
+  "name": "qz_request",
+  "refused_args": [
+    {
+      "request": {
+        "type": "prepare_quit"
+      }
+    }
+  ],
+  "rejects": [
+    {
+      "error": {
+        "code": "conflict",
+        "detail": null,
+        "message": "服务写好的原文。"
+      },
+      "source": "service"
+    },
+    {
+      "error": {
+        "code": "not_connected",
+        "detail": "technical detail",
+        "message": "服务写好的原文。"
+      },
+      "source": "service"
+    },
+    {
+      "code": "service_unavailable",
+      "source": "shell"
+    },
+    {
+      "code": "incompatible_service",
+      "source": "shell"
+    },
+    {
+      "code": "timeout",
+      "source": "shell"
+    },
+    {
+      "code": "invalid_request",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    {
+      "type": "pong"
+    },
+    {
+      "type": "ack"
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}

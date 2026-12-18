@@ -1,0 +1,6350 @@
+{
+  "format": "qingzhou-golden/1",
+  "category": "config",
+  "generator": "previous-generation C# implementation (Qingzhou.Core), real code paths, no hand-written expectations",
+  "notes": [
+    "Each case: input (everything BuildOptions holds) -> output.config (ConfigBuilder.Build, serialized by ToJson and parsed back; key order is the builder's) or output.error (ConfigException message).",
+    "input.secrets is applied in order with SecretBag.Set(key, value): Set trims, strips one pair of surrounding \" or ' quotes, and removes the key when the value is blank.",
+    "input.exits are full ExitProfile values (null = property not set; mtu/keepalive_seconds/ddns_grace_minutes carry their defaults 1280/25/10 when the test did not set them).",
+    "input.tun_interface_name null or \"\" means no interface_name key; input.controller null means no experimental section.",
+    "output.usable_exits is ConfigBuilder.Usable(exits, secrets): known ids whose every secret is set, sorted northwind, home, home-tcp.",
+    "rule-set paths are Path.Combine(rules_directory, \"geoip-cn.srs\") on Windows: a backslash is inserted unless the directory already ends with \\ or /; an empty directory yields the bare file name.",
+    "output.stdin_sha256 is SHA-256 of the compact ToJson text (see stdin-text.json for that text's escaping).",
+    "All addresses are documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32) or protocol constants; keys and passwords are the test suite's fake values."
+  ],
+  "case_count": 63,
+  "cases": [
+    {
+      "name": "selected/secret-missing",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“home”尚未配置完整（缺少服务器信息或密钥）。"
+        }
+      }
+    },
+    {
+      "name": "selected/secret-blank",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "   "
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“home”尚未配置完整（缺少服务器信息或密钥）。"
+        }
+      }
+    },
+    {
+      "name": "selected/unknown-id",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "bogus",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“bogus”尚未配置完整（缺少服务器信息或密钥）。"
+        }
+      }
+    },
+    {
+      "name": "selected/no-profile",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "home-tcp",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“home-tcp”尚未配置完整（缺少服务器信息或密钥）。"
+        }
+      }
+    },
+    {
+      "name": "server/host-name-selected",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "relay.example.net",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“翠湖小站”的服务器地址 relay.example.net 还没有解析成 IP。"
+        }
+      }
+    },
+    {
+      "name": "server/host-name-other-exit",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "relay.example.net",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Single",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“翠湖小站”的服务器地址 relay.example.net 还没有解析成 IP。"
+        }
+      }
+    },
+    {
+      "name": "server/ipv6-literal",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "2001:db8::1",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“翠湖小站”的服务器地址 2001:db8::1 还没有解析成 IP。"
+        }
+      }
+    },
+    {
+      "name": "controller/missing-hot",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": null,
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "热切换需要本机控制接口。"
+        }
+      }
+    },
+    {
+      "name": "direct/full-path",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "X:\\AweSun\\AweSun.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“X:\\AweSun\\AweSun.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/folder-and-name",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "agent\\AweSun.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“agent\\AweSun.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/not-exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.dll"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“AweSun.dll”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/qingzhou",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "Qingzhou.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“Qingzhou.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/core",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "sing-box.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“sing-box.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/core-upper",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "SING-BOX.EXE"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“SING-BOX.EXE”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/duplicate",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "AweSun.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序不能重复，最多 32 个。"
+        }
+      }
+    },
+    {
+      "name": "direct/too-many-33",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "app0.exe",
+          "app1.exe",
+          "app2.exe",
+          "app3.exe",
+          "app4.exe",
+          "app5.exe",
+          "app6.exe",
+          "app7.exe",
+          "app8.exe",
+          "app9.exe",
+          "app10.exe",
+          "app11.exe",
+          "app12.exe",
+          "app13.exe",
+          "app14.exe",
+          "app15.exe",
+          "app16.exe",
+          "app17.exe",
+          "app18.exe",
+          "app19.exe",
+          "app20.exe",
+          "app21.exe",
+          "app22.exe",
+          "app23.exe",
+          "app24.exe",
+          "app25.exe",
+          "app26.exe",
+          "app27.exe",
+          "app28.exe",
+          "app29.exe",
+          "app30.exe",
+          "app31.exe",
+          "app32.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序不能重复，最多 32 个。"
+        }
+      }
+    },
+    {
+      "name": "direct/null-entry",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          null
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“（空）”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/empty",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          ""
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/trailing-space",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe "
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“AweSun.exe ”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/trailing-dot",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe."
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“AweSun.exe.”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/wildcard",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "*.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“*.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/drive-relative",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "E:AweSun.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“E:AweSun.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/control-char",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun\n.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“AweSun\n.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/length-256",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe”必须是 .exe 程序名（不带文件夹），且不能是轻舟或 sing-box 自己。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/length-255-ok",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "config": {
+          "log": {
+            "level": "info",
+            "timestamp": true
+          },
+          "dns": {
+            "servers": [
+              {
+                "type": "https",
+                "tag": "dns-cn",
+                "server": "223.5.5.5",
+                "tls": {
+                  "server_name": "dns.alidns.com"
+                }
+              },
+              {
+                "type": "https",
+                "tag": "dns-remote",
+                "server": "1.1.1.1",
+                "detour": "exit"
+              }
+            ],
+            "rules": [
+              {
+                "domain": [
+                  "probe.qingzhou.internal"
+                ],
+                "query_type": [
+                  "A"
+                ],
+                "action": "predefined",
+                "answer": [
+                  "probe.qingzhou.internal. IN A 192.0.2.53"
+                ]
+              },
+              {
+                "domain": [
+                  "probe.qingzhou.internal"
+                ],
+                "action": "predefined",
+                "rcode": "NOERROR"
+              },
+              {
+                "rule_set": [
+                  "force-exit"
+                ],
+                "action": "route",
+                "server": "dns-remote"
+              },
+              {
+                "rule_set": [
+                  "geosite-cn"
+                ],
+                "action": "route",
+                "server": "dns-cn"
+              }
+            ],
+            "final": "dns-remote",
+            "strategy": "ipv4_only"
+          },
+          "inbounds": [
+            {
+              "type": "tun",
+              "tag": "tun-in",
+              "interface_name": "NorthwindSplit",
+              "address": [
+                "172.30.0.1/30",
+                "fdfe:dcba:9876::1/126"
+              ],
+              "mtu": 1280,
+              "auto_route": true,
+              "strict_route": true,
+              "dns_mode": "hijack",
+              "stack": "mixed",
+              "udp_timeout": "1m",
+              "udp_nat_max": 4096,
+              "route_exclude_address": [
+                "203.0.113.10/32",
+                "198.51.100.20/32"
+              ]
+            }
+          ],
+          "endpoints": [
+            {
+              "type": "wireguard",
+              "tag": "northwind",
+              "system": false,
+              "mtu": 1280,
+              "address": [
+                "10.27.0.5/16"
+              ],
+              "private_key": "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE=",
+              "peers": [
+                {
+                  "address": "203.0.113.10",
+                  "port": 51820,
+                  "public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+                  "allowed_ips": [
+                    "0.0.0.0/0"
+                  ],
+                  "persistent_keepalive_interval": 0
+                }
+              ]
+            }
+          ],
+          "outbounds": [
+            {
+              "type": "direct",
+              "tag": "direct"
+            },
+            {
+              "type": "hysteria2",
+              "tag": "home",
+              "server": "198.51.100.20",
+              "server_port": 443,
+              "password": "fake-home-password-0123456789abcdef",
+              "tls": {
+                "enabled": true,
+                "server_name": "relay.example",
+                "alpn": [
+                  "h3"
+                ],
+                "certificate_public_key_sha256": [
+                  "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+                ]
+              }
+            },
+            {
+              "type": "selector",
+              "tag": "exit",
+              "outbounds": [
+                "northwind",
+                "home"
+              ],
+              "default": "northwind",
+              "interrupt_exist_connections": true
+            }
+          ],
+          "route": {
+            "rules": [
+              {
+                "inbound": [
+                  "northwind"
+                ],
+                "action": "reject"
+              },
+              {
+                "port": 53,
+                "action": "hijack-dns"
+              },
+              {
+                "ip_version": 6,
+                "action": "reject",
+                "no_drop": true
+              },
+              {
+                "port": [
+                  80,
+                  443
+                ],
+                "action": "sniff"
+              },
+              {
+                "ip_is_private": true,
+                "action": "route",
+                "outbound": "direct"
+              },
+              {
+                "process_name": [
+                  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.exe"
+                ],
+                "action": "route",
+                "outbound": "direct"
+              },
+              {
+                "ip_cidr": [
+                  "223.5.5.5/32",
+                  "223.6.6.6/32",
+                  "119.29.29.29/32",
+                  "119.28.28.28/32",
+                  "1.12.12.12/32",
+                  "120.53.53.53/32",
+                  "180.76.76.76/32",
+                  "2400:3200::1/128",
+                  "2400:3200:baba::1/128",
+                  "2402:4e00::/128",
+                  "2400:da00::6666/128"
+                ],
+                "port": [
+                  443,
+                  853
+                ],
+                "action": "reject"
+              },
+              {
+                "port": 853,
+                "action": "reject"
+              },
+              {
+                "rule_set": [
+                  "force-exit"
+                ],
+                "action": "route",
+                "outbound": "exit"
+              },
+              {
+                "rule_set": [
+                  "geoip-cn"
+                ],
+                "action": "route",
+                "outbound": "direct"
+              },
+              {
+                "rule_set": [
+                  "cn-extra"
+                ],
+                "action": "route",
+                "outbound": "direct"
+              }
+            ],
+            "rule_set": [
+              {
+                "type": "inline",
+                "tag": "force-exit",
+                "rules": [
+                  {
+                    "domain_suffix": [
+                      "google.com",
+                      "googleapis.com",
+                      "gstatic.com",
+                      "googleusercontent.com",
+                      "gvt1.com",
+                      "gvt2.com",
+                      "ggpht.com",
+                      "pki.goog",
+                      "recaptcha.net",
+                      "doubleclick.net",
+                      "googleadservices.com",
+                      "googlesyndication.com",
+                      "googletagmanager.com",
+                      "google-analytics.com",
+                      "youtube.com",
+                      "ytimg.com",
+                      "openai.com",
+                      "chatgpt.com",
+                      "oaistatic.com",
+                      "oaiusercontent.com",
+                      "anthropic.com",
+                      "claude.ai",
+                      "claude.com",
+                      "icloud.com",
+                      "icloud-content.com",
+                      "apple-cloudkit.com",
+                      "me.com",
+                      "raw.githubusercontent.com"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "inline",
+                "tag": "cn-extra",
+                "rules": [
+                  {
+                    "ip_cidr": [
+                      "8.128.4.0/22",
+                      "8.128.32.0/19",
+                      "8.128.64.0/19",
+                      "8.128.96.0/20",
+                      "8.129.0.0/16",
+                      "8.130.0.0/15",
+                      "8.132.0.0/14",
+                      "8.136.0.0/13",
+                      "8.144.0.0/14",
+                      "8.148.0.0/19",
+                      "8.148.36.0/22",
+                      "8.148.41.0/24",
+                      "8.148.43.0/24",
+                      "8.148.64.0/18",
+                      "8.148.128.0/17",
+                      "8.149.0.0/16",
+                      "8.150.0.0/19",
+                      "8.150.32.0/21",
+                      "8.150.64.0/23",
+                      "8.152.0.0/13",
+                      "8.160.0.0/15",
+                      "8.162.0.0/17",
+                      "8.163.0.0/16",
+                      "8.164.0.0/14",
+                      "8.168.0.0/15",
+                      "8.176.0.0/17",
+                      "8.176.128.0/19"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "local",
+                "tag": "geoip-cn",
+                "format": "binary",
+                "path": "rules\\geoip-cn.srs"
+              },
+              {
+                "type": "local",
+                "tag": "geosite-cn",
+                "format": "binary",
+                "path": "rules\\geosite-cn.srs"
+              }
+            ],
+            "final": "exit",
+            "auto_detect_interface": true,
+            "default_domain_resolver": "dns-remote"
+          },
+          "experimental": {
+            "clash_api": {
+              "external_controller": "127.0.0.1:39123",
+              "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss",
+              "access_control_allow_origin": [
+                "http://127.0.0.1"
+              ],
+              "access_control_allow_private_network": false
+            }
+          }
+        },
+        "stdin_sha256": "40683d7c7b7c2dcc89c9acd009d1122ef6816abd24a03964c87ddbf09eb79232"
+      }
+    },
+    {
+      "name": "direct/keeps-exit/awesun-mcp-server.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "awesun-mcp-server.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“awesun-mcp-server.exe”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/AWESUN-MCP-SERVER.EXE",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AWESUN-MCP-SERVER.EXE"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“AWESUN-MCP-SERVER.EXE”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/ssh.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "ssh.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“ssh.exe”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/SSH.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "SSH.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“SSH.exe”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/rdp.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "rdp.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“rdp.exe”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/RDP.EXE",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "RDP.EXE"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“RDP.EXE”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/PYTHON.EXE",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "PYTHON.EXE"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“PYTHON.EXE”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/svchost.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "svchost.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“svchost.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/dllhost.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "dllhost.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“dllhost.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/rundll32.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "rundll32.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“rundll32.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/msedgewebview2.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "msedgewebview2.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“msedgewebview2.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/conhost.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "conhost.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“conhost.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/explorer.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "explorer.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“explorer.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/cmd.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "cmd.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“cmd.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/powershell.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "powershell.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“powershell.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/pwsh.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "pwsh.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“pwsh.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/python.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "python.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“python.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/pythonw.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "pythonw.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“pythonw.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/wscript.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "wscript.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“wscript.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/cscript.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "cscript.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“cscript.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "direct/keeps-exit/mshta.exe",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "mshta.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“mshta.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/shared-host",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "cmd.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序“cmd.exe”不能是共享宿主或脚本解释器（svchost.exe、cmd.exe、powershell.exe、python.exe 等）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/also-direct",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "AweSun.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "“AweSun.exe”同时在直连程序和走翠湖小站的程序里，请在设置页移除其中一个。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/not-a-home-line",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "northwind"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序“tool.exe”选的线路（northwind）还没有配置完整。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/duplicate",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "example.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序不能重复，最多 32 个。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/same-name-two-lines",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "example.exe",
+            "exit": "home"
+          },
+          {
+            "name": "example.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序不能重复，最多 32 个。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/line-not-configured",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [],
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "home-tcp"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序“tool.exe”选的线路（home-tcp）还没有配置完整。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/unknown-line",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "tool.exe",
+            "exit": "bogus"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序“tool.exe”选的线路（bogus）还没有配置完整。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/too-many-33",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [],
+        "home_programs": [
+          {
+            "name": "h0.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h1.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h2.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h3.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h4.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h5.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h6.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h7.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h8.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h9.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h10.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h11.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h12.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h13.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h14.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h15.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h16.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h17.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h18.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h19.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h20.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h21.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h22.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h23.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h24.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h25.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h26.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h27.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h28.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h29.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h30.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h31.exe",
+            "exit": "home"
+          },
+          {
+            "name": "h32.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "走翠湖小站的程序不能重复，最多 32 个。"
+        }
+      }
+    },
+    {
+      "name": "homeprog/bad-name-checked-before-direct-overlap",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "www.example.com",
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": "2022-blake3-aes-128-gcm",
+            "utls_fingerprint": "chrome",
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "ssh.exe"
+        ],
+        "home_programs": [
+          {
+            "name": "cmd.exe",
+            "exit": "home"
+          }
+        ]
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "直连程序“ssh.exe”不能是向日葵里不该直连的组件（awesun-mcp-server.exe、ssh.exe、rdp.exe）。请在设置页移除。"
+        }
+      }
+    },
+    {
+      "name": "wg/missing-local-address",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "WireGuard 出口缺少本地地址。"
+        }
+      }
+    },
+    {
+      "name": "wg/missing-peer-key",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": null,
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "WireGuard 出口缺少对端公钥。"
+        }
+      }
+    },
+    {
+      "name": "hy2/missing-server-name",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "northwind",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "家宽出口缺少 TLS 服务器名。"
+        }
+      }
+    },
+    {
+      "name": "hy2/no-pin-no-cert",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Single",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "家宽出口必须固定服务器证书（公钥指纹或证书），不允许跳过证书校验。"
+        }
+      }
+    },
+    {
+      "name": "hy2/empty-pins-blank-cert",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [],
+            "certificate_pem": "   ",
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Single",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "家宽出口必须固定服务器证书（公钥指纹或证书），不允许跳过证书校验。"
+        }
+      }
+    },
+    {
+      "name": "stls/missing-server-name",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home-tcp",
+            "display_name": "翠湖小站 · TCP",
+            "kind": "ShadowTls",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ],
+          [
+            "home-tcp.password",
+            "fake-shadowtls-password-0123456789"
+          ],
+          [
+            "home-tcp.ss_key",
+            "ZmFrZS1zcy0yMDIyLWtleQ=="
+          ]
+        ],
+        "selected_exit": "home-tcp",
+        "mode": "Single",
+        "rules_directory": "rules",
+        "controller": {
+          "port": 39123,
+          "secret": "ssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "AweSun.exe",
+          "awesun_guard.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home",
+          "home-tcp"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "TCP 备用线缺少握手站点（SNI）。"
+        }
+      }
+    },
+    {
+      "name": "order/selected-checked-before-controller-and-programs",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": null,
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "cmd.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "出口“home”尚未配置完整（缺少服务器信息或密钥）。"
+        }
+      }
+    },
+    {
+      "name": "order/controller-checked-before-programs",
+      "input": {
+        "exits": [
+          {
+            "id": "northwind",
+            "display_name": "Northwind 固定 IP",
+            "kind": "WireGuard",
+            "server": "203.0.113.10",
+            "port": 51820,
+            "peer_public_key": "ZmFrZSB3aXJlZ3VhcmQgcGVlciBwdWJsaWMga2V5ISE=",
+            "local_address": "10.27.0.5/16",
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": null,
+            "alpn": null,
+            "public_key_sha256": null,
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": "203.0.113.10",
+              "ddns_name": null,
+              "ddns_grace_minutes": 10
+            }
+          },
+          {
+            "id": "home",
+            "display_name": "翠湖小站",
+            "kind": "Hysteria2",
+            "server": "198.51.100.20",
+            "port": 443,
+            "peer_public_key": null,
+            "local_address": null,
+            "mtu": 1280,
+            "keepalive_seconds": 25,
+            "server_name": "relay.example",
+            "alpn": [
+              "h3"
+            ],
+            "public_key_sha256": [
+              "ZmFrZS1zcGtpLXNoYTI1Ni1waW4tZm9yLXRlc3RzISE="
+            ],
+            "certificate_pem": null,
+            "method": null,
+            "utls_fingerprint": null,
+            "expected": {
+              "static_ip": null,
+              "ddns_name": "home.example.net",
+              "ddns_grace_minutes": 10
+            }
+          }
+        ],
+        "secrets": [
+          [
+            "northwind.private_key",
+            "aGVsbG8gd29ybGQgdGhpcyBpcyBhIGZha2Uga2V5ISE="
+          ],
+          [
+            "home.password",
+            "fake-home-password-0123456789abcdef"
+          ]
+        ],
+        "selected_exit": "home",
+        "mode": "Hot",
+        "rules_directory": "rules",
+        "controller": null,
+        "tun_interface_name": "NorthwindSplit",
+        "log_level": "info",
+        "direct_programs": [
+          "cmd.exe"
+        ],
+        "home_programs": []
+      },
+      "output": {
+        "usable_exits": [
+          "northwind",
+          "home"
+        ],
+        "error": {
+          "type": "ConfigException",
+          "message": "热切换需要本机控制接口。"
+        }
+      }
+    }
+  ]
+}

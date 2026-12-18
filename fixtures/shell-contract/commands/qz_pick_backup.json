@@ -1,0 +1,36 @@
+{
+  "args": [],
+  "name": "qz_pick_backup",
+  "refused_args": [],
+  "rejects": [
+    {
+      "code": "unreadable",
+      "message": "读不了这个文件，请确认它还在、没有被别的程序占用。",
+      "source": "shell"
+    },
+    {
+      "code": "too_large",
+      "message": "备份文件太大，不是轻舟做的备份。",
+      "source": "shell"
+    },
+    {
+      "code": "not_text",
+      "message": "这个文件不是文本，不是轻舟做的备份。",
+      "source": "shell"
+    },
+    {
+      "code": "invalid_request",
+      "source": "shell"
+    }
+  ],
+  "returns": [
+    null,
+    {
+      "name": "轻舟备份-20261216-102105.qzbackup",
+      "text": "{\"format\":\"qingzhou-backup\",\"version\":1}\n"
+    }
+  ],
+  "windows": [
+    "main"
+  ]
+}
