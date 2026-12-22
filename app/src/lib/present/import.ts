@@ -1,5 +1,5 @@
 /** Import preview and result → what the import flow shows. Pure functions. */
-import type { ImportRejection, RejectReason, ImportedSettings, ImportConfirmation, ImportPreview, ImportResult, PreviewEntry } from '@proto';
+import type { ImportRejection, RejectReason, ImportedSettings, ImportConfirmation, ImportPreview, ImportResult, LineSummary, PreviewEntry } from '@proto';
 import { copy } from '../copy';
 import { DEFAULT_GRACE_MINUTES } from './lines';
 
@@ -175,10 +175,12 @@ export interface ResultView {
   next: string | null;
 }
 
-export function presentResult(r: ImportResult): ResultView {
+/** `lines`: the current list, to tell when an imported line still needs its login. */
+export function presentResult(r: ImportResult, lines: readonly LineSummary[] = []): ResultView {
   const ok = r.added.length + r.updated.length;
   const failed = r.failed.map((f) => ({ name: nameOf(f), reason: rejectionText(f.rejection) }));
   const any = ok + r.unchanged;
+  const needsLogin = lines.some((l) => l.unusable_reason === 'missing_login' && (r.added.includes(l.id) || r.updated.includes(l.id)));
   const title =
     any === 0
       ? copy.importer.resultTitleNone
@@ -191,6 +193,6 @@ export function presentResult(r: ImportResult): ResultView {
     updated: r.updated.length > 0 ? copy.importer.resultUpdated(r.updated.length) : null,
     unchanged: r.unchanged > 0 ? copy.importer.resultUnchanged(r.unchanged) : null,
     failed,
-    next: ok > 0 ? copy.importer.resultNext : null,
+    next: ok === 0 ? null : needsLogin ? copy.importer.resultNeedsLogin : copy.importer.resultNext,
   };
 }

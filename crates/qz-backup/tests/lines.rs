@@ -68,6 +68,10 @@ fn nodes() -> Vec<(String, Node)> {
                 .to_owned(),
         ),
         (
+            "openvpn-login-still-to-be-filled-in",
+            qz_node::samples::openvpn_profile(&["cert", "key"], "auth-user-pass\n"),
+        ),
+        (
             "tuic-cubic-idn-sni",
             "tuic://11111111-2222-4333-8444-555555555555:fake-password-0123456789@203.0.113.26:443?sni=xn--fiqs8s.example.com&alpn=h3#tuic".to_owned(),
         ),
@@ -164,6 +168,7 @@ fn every_protocol_round_trips() {
         Protocol::Hysteria2,
         Protocol::Tuic,
         Protocol::WireGuard,
+        Protocol::OpenVpn,
     ] {
         assert!(protocols.contains(p.id()), "no sample for {}", p.id());
     }
@@ -255,7 +260,8 @@ fn the_written_parameters_are_plain_sing_box_objects() {
                     "trojan",
                     "hysteria2",
                     "tuic",
-                    "wireguard"
+                    "wireguard",
+                    "openvpn-client"
                 ]
                 .contains(&t),
                 "{name}: {t}"

@@ -39,6 +39,8 @@ pub enum LineKind {
     Tuic,
     /// WireGuard.
     Wireguard,
+    /// OpenVPN.
+    Openvpn,
 }
 
 /// Where a line came from.
@@ -246,6 +248,9 @@ impl Validate for LineCheck {
 pub enum UnusableReason {
     /// The credentials for this line are missing (for example they could not be decrypted).
     MissingSecret,
+    /// The server asks for a user name and password that are not filled in yet (an OpenVPN
+    /// configuration file only says that they are needed).
+    MissingLogin,
     /// The saved parameters are no longer valid for this version.
     InvalidParameters,
 }

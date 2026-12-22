@@ -14,6 +14,7 @@ const KEYS: Record<string, { keys: LineParamKey[]; secrets: SecretSlotName[] }> 
   hysteria2: { keys: ['server', 'port', 'server_name', 'cert_check', 'port_hopping', 'hop_interval', 'obfs'], secrets: ['password', 'obfs_password'] },
   tuic: { keys: ['server', 'port', 'server_name', 'alpn', 'cert_check'], secrets: ['uuid', 'password'] },
   wireguard: { keys: ['server', 'port', 'peer_public_key', 'local_address', 'mtu', 'keepalive'], secrets: ['private_key', 'pre_shared_key'] },
+  openvpn: { keys: ['server', 'port', 'username', 'server_name'], secrets: ['password', 'client_key', 'control_key'] },
 };
 
 const SAMPLE_VALUES: Partial<Record<LineParamKey, string>> = {
@@ -34,6 +35,7 @@ const SAMPLE_VALUES: Partial<Record<LineParamKey, string>> = {
   local_address: '10.0.0.2/32',
   mtu: '1408',
   keepalive: '25',
+  username: '',
 };
 
 export const SUBSCRIPTION_LOCKED = '这条线路来自订阅，参数以订阅为准；要改请在订阅里改。';
@@ -59,9 +61,10 @@ export function sampleLineParams(line: LineSummary): LineParams {
                 : 'system'
               : (SAMPLE_VALUES[key] ?? ''),
   }));
+  const waiting = line.unusable_reason === 'missing_login';
   const secrets: SecretSlotState[] = spec.secrets.map((slot) => ({
     slot,
-    set: line.has_secret && slot !== 'pre_shared_key' && slot !== 'obfs_password',
+    set: line.has_secret && !(waiting && slot === 'password') && slot !== 'pre_shared_key' && slot !== 'obfs_password',
   }));
   const editable = line.source.type === 'manual';
   return { line_id: line.id, protocol: line.kind, editable, locked_reason: editable ? null : SUBSCRIPTION_LOCKED, params, secrets };

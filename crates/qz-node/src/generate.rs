@@ -14,6 +14,7 @@ use crate::model::{
     CertVerify, Full, Hysteria2Spec, Node, NodeSpec, RealityOptions, Security, ServerEndpoint,
     SpecError, TlsOptions, Transport, is_tag_like,
 };
+use crate::openvpn::{OpenVpnSpec, unpack_private_key};
 
 /// Suffix of the auxiliary ShadowTLS outbound a ShadowTLS node's Shadowsocks outbound dials
 /// through (the same suffix the previous Windows client used).
@@ -91,10 +92,10 @@ impl RouteExclusion {
 /// Generated configuration pieces for one node.
 #[derive(Clone, PartialEq)]
 pub struct GeneratedNode {
-    /// Entries for the `outbounds` array (empty for WireGuard). For ShadowTLS: the Shadowsocks
+    /// Entries for the `outbounds` array (empty for WireGuard and OpenVPN). For ShadowTLS: the Shadowsocks
     /// outbound (the node's tag) followed by its ShadowTLS layer.
     pub outbounds: Vec<Value>,
-    /// Entries for the `endpoints` array (WireGuard only).
+    /// Entries for the `endpoints` array (WireGuard and OpenVPN).
     pub endpoints: Vec<Value>,
     /// The server (historical name, see [`RouteExclusion`]).
     pub route_exclusion: RouteExclusion,
@@ -128,6 +129,8 @@ pub enum GenerateError {
     /// The server, or the resolved override, is an IPv6 address (not supported: the tunnel carries
     /// no IPv6).
     Ipv6Server,
+    /// The line asks for a user name and password that are not filled in.
+    MissingLogin,
 }
 
 impl fmt::Display for GenerateError {
@@ -141,6 +144,7 @@ impl fmt::Display for GenerateError {
             GenerateError::OverrideConflict => {
                 f.write_str("线路服务器是 IP 地址，不能用解析结果替换")
             }
+            GenerateError::MissingLogin => f.write_str("这条线路的账号或密码还没有填"),
             GenerateError::Ipv6Server => f.write_str("暂不支持 IPv6 服务器（轻舟的隧道不走 IPv6）"),
         }
     }
@@ -367,6 +371,67 @@ fn hysteria2(h: &Hysteria2Spec<Full>, tag: &str, t: &Target) -> Value {
     obj(e)
 }
 
+/// The sing-box `openvpn-client` endpoint of `o`: its fields exactly as the model has them, dialing
+/// `server`. A login that is still to be filled in is written as far as it is known, for keeping
+/// the line in a backup; [`generate`] refuses such a line. `None` when a stored key is unreadable.
+pub fn openvpn_endpoint(o: &OpenVpnSpec<Full>, tag: &str, server: &str) -> Option<Value> {
+    let mut e: Vec<(&str, Value)> = vec![
+        ("type", s("openvpn-client")),
+        ("tag", s(tag)),
+        ("server", s(server)),
+        ("server_port", n(o.server.port.get())),
+        ("network", s(o.network.as_str())),
+    ];
+    if let Some(l) = &o.login {
+        e.push(("username", s(l.username.as_str())));
+        if let Some(p) = &l.password {
+            e.push(("password", s(p.expose())));
+        }
+    }
+    let one = |v: &str| Value::Array(vec![s(v)]);
+    let mut tls: Vec<(&str, Value)> = vec![("certificate", one(o.ca.as_str()))];
+    if let Some(c) = &o.client {
+        tls.push(("client_certificate", one(c.certificate.as_str())));
+        tls.push(("client_key", one(&unpack_private_key(c.key.expose())?)));
+    }
+    if let Some(name) = &o.server_name {
+        tls.push(("server_name", s(name.value.as_str())));
+        tls.push(("server_name_type", s(name.check.as_str())));
+    }
+    let role = if o.require_server_role {
+        "server"
+    } else {
+        "none"
+    };
+    tls.push(("remote_certificate_tls", s(role)));
+    if let Some(c) = &o.control {
+        let key = c.kind.unpack_key(c.key.expose())?;
+        let mut wrap = vec![("type", s(c.kind.as_str())), ("key", one(&key))];
+        if let Some(d) = c.direction {
+            wrap.push(("direction", s(d.as_str())));
+        }
+        tls.push(("control_wrap", obj(wrap)));
+    }
+    e.push(("tls", obj(tls)));
+    e.push((
+        "data_ciphers",
+        Value::Array(o.ciphers.iter().map(|c| s(c.as_str())).collect()),
+    ));
+    if let Some(c) = o.fallback_cipher {
+        e.push(("data_ciphers_fallback", s(c.as_str())));
+    }
+    e.push(("auth", s(o.auth.as_str())));
+    if let Some(c) = o.compression {
+        let (key, value) = c.field();
+        e.push((key, s(value)));
+    }
+    // Which destinations use the line is decided by Qingzhou's routes, never by what the server
+    // pushes, and the core runs the tunnel itself instead of adding a system adapter.
+    e.push(("route_no_pull", yes()));
+    e.push(("system", Value::Bool(false)));
+    Some(obj(e))
+}
+
 /// Generates the sing-box entries for `node` under `tag`.
 pub fn generate(
     node: &Node,
@@ -496,6 +561,15 @@ pub fn generate(
                 ("private_key", s(w.private_key.expose())),
                 ("peers", Value::Array(vec![obj(peer)])),
             ]));
+        }
+        NodeSpec::OpenVpn(o) => {
+            if o.missing_login() {
+                return Err(GenerateError::MissingLogin);
+            }
+            endpoints.push(
+                openvpn_endpoint(o, tag_s, &t.server)
+                    .ok_or_else(|| GenerateError::InvalidNode(SpecError::unreadable()))?,
+            );
         }
     }
     Ok(GeneratedNode {

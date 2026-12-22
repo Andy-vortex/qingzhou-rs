@@ -16,6 +16,7 @@ thiserror.workspace = true
 [dev-dependencies]
 base64 = "0.22"
 percent-encoding = "2"
+qz-node = { workspace = true, features = ["samples"] }
 
 [lints]
 workspace = true

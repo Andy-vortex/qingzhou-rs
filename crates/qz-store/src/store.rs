@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use qz_engine::time::{Clock, Timestamp};
 use qz_engine::verify::{LineMemory, LineMemoryStore};
-use qz_node::{DedupKey, DisplayName, Node, NodeId, Origin, SecretBag, SubscriptionId};
+use qz_node::{DedupKey, DisplayName, Node, NodeId, Origin, SecretBag, SecretSlot, SubscriptionId};
 use zeroize::Zeroizing;
 
 use crate::env::{RandomSource, StoreOptions, random_id};
@@ -19,9 +19,9 @@ use crate::files::{
 };
 use crate::fsio::{DirLock, Disk, PlainRead, SealedRead, lock_dir};
 use crate::limits::{
-    MAX_LINE_SECRET_BYTES, MAX_LINES, MAX_LINES_FILE_BYTES, MAX_MEMORY_FILE_BYTES,
-    MAX_PREFS_FILE_BYTES, MAX_RAW_NAME_BYTES, MAX_SERVER_RECORDS, MAX_SERVERS_FILE_BYTES,
-    MAX_SUBSCRIPTIONS, MAX_UNKNOWN_PREFERENCES,
+    MAX_EXTRA_SECRET_BYTES, MAX_LINE_SECRET_BYTES, MAX_LINE_SECRET_BYTES_WITH_KEYS, MAX_LINES,
+    MAX_LINES_FILE_BYTES, MAX_MEMORY_FILE_BYTES, MAX_PREFS_FILE_BYTES, MAX_RAW_NAME_BYTES,
+    MAX_SERVER_RECORDS, MAX_SERVERS_FILE_BYTES, MAX_SUBSCRIPTIONS, MAX_UNKNOWN_PREFERENCES,
 };
 use crate::model::{
     ExitCheckSetting, LabelKey, LineStatus, LineView, NewLine, Preferences, PreferencesSnapshot,
@@ -115,6 +115,7 @@ impl Inner {
 
     fn view(&self, rec: &LineRecord) -> LineView {
         let status = match self.merged(rec) {
+            Ok(node) if node.spec.missing_login() => LineStatus::MissingLogin,
             Ok(_) => LineStatus::Ready,
             Err(StoreError::SecretMissing) => LineStatus::MissingSecrets,
             Err(StoreError::Unusable(m)) => LineStatus::Invalid(m),
@@ -665,6 +666,14 @@ fn display_name(raw: &str) -> Result<DisplayName, StoreError> {
     DisplayName::new(raw).map_err(|_| StoreError::invalid("名称为空"))
 }
 
+/// Bytes the values of a bag take in `secrets.bin`.
+fn secret_bytes(bag: &SecretBag) -> usize {
+    bag.slots()
+        .filter_map(|s| bag.get(s))
+        .map(|v| json_escaped_len(v.expose()))
+        .sum()
+}
+
 fn same_bag(a: Option<&SecretBag>, b: &SecretBag) -> bool {
     a.is_some_and(|a| a == b)
 }
@@ -805,6 +814,17 @@ impl Store {
         pool.lines.extend(added.lines);
         pool.urls.extend(added.urls);
         if has_new {
+            let extra: usize = referenced(&pool, &next)
+                .lines
+                .values()
+                .map(|bag| secret_bytes(bag).saturating_sub(MAX_LINE_SECRET_BYTES))
+                .sum();
+            if extra > MAX_EXTRA_SECRET_BYTES {
+                return Err(StoreError::limit(
+                    "带证书密钥的 OpenVPN 线路太多，存不下了。请先删掉一些用不到的 OpenVPN 线路"
+                        .to_owned(),
+                ));
+            }
             self.write_secrets(&pool)?;
         }
         self.disk.write_plain(FileKind::Lines, &lines_bytes)?;
@@ -898,14 +918,17 @@ impl Store {
         let mut node = draft.into_node(id);
         node.source.dedup_key = node.spec.dedup_key();
         let (profile, bag) = node.split();
-        let secret_bytes: usize = bag
+        let has_key_files = bag
             .slots()
-            .filter_map(|s| bag.get(s))
-            .map(|v| json_escaped_len(v.expose()))
-            .sum();
-        if secret_bytes > MAX_LINE_SECRET_BYTES {
+            .any(|s| matches!(s, SecretSlot::ClientKey | SecretSlot::ControlKey));
+        let limit = if has_key_files {
+            MAX_LINE_SECRET_BYTES_WITH_KEYS
+        } else {
+            MAX_LINE_SECRET_BYTES
+        };
+        if secret_bytes(&bag) > limit {
             return Err(StoreError::limit(format!(
-                "这条线路的密码、密钥等凭据合计过长（超过 {MAX_LINE_SECRET_BYTES} 字节），无法保存。请确认导入的内容是否完整正确"
+                "这条线路的密码、密钥等凭据合计过长（超过 {limit} 字节），无法保存。请确认导入的内容是否完整正确"
             )));
         }
         Ok((

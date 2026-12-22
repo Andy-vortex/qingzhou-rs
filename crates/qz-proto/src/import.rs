@@ -179,6 +179,8 @@ pub enum ImportFormat {
     ClashYaml,
     /// A WireGuard `.conf` file.
     WireguardConf,
+    /// An OpenVPN `.ovpn` file.
+    OpenvpnConf,
     /// Qingzhou's own line text (JSON with `"format": "qingzhou-lines"`): each line with its
     /// settings (see the crate README, "轻舟线路文本").
     QingzhouLines,
@@ -209,6 +211,11 @@ pub enum ImportWarningCode {
     PrivateServer,
     /// A certificate pin could not be converted and was dropped.
     PinNotConvertible,
+    /// The server asks for a user name and password the file does not hold: fill them in as line
+    /// parameters before connecting.
+    LoginMissing,
+    /// The file does not ask to check that the peer's certificate is a server certificate.
+    ServerRoleUnchecked,
 }
 
 /// A warning about an importable entry.

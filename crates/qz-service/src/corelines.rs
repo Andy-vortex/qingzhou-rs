@@ -100,6 +100,15 @@ struct Inner {
     process_order: VecDeque<String>,
 }
 
+/// The line tag of an OpenVPN endpoint the core gave up on, and whether the server refused the
+/// login. Such an endpoint is not tried again until the core restarts.
+pub(crate) fn openvpn_ended(raw: &str) -> Option<(&str, bool)> {
+    let (_, rest) = raw.split_once("endpoint/openvpn-client[")?;
+    let (tag, message) = rest.split_once("]: ")?;
+    let reason = message.strip_prefix("client terminated: ")?;
+    Some((tag, reason.contains("authentication failed")))
+}
+
 /// The interface copy of the core log.
 pub(crate) struct CoreLines {
     inner: Mutex<Inner>,
@@ -333,5 +342,27 @@ mod tests {
         assert_eq!(c.line_id.as_ref().unwrap().as_str(), "abc123");
         use qz_proto::Validate;
         assert!(tail.validate().is_ok());
+    }
+
+    #[test]
+    fn a_refused_openvpn_login_is_recognised() {
+        assert_eq!(
+            openvpn_ended(
+                "+0000 2026-12-22 17:21:33 ERROR endpoint/openvpn-client[exit-abcdefghijkl]: client terminated: authentication failed: terminal (auth-retry none)"
+            ),
+            Some(("exit-abcdefghijkl", true))
+        );
+        assert_eq!(
+            openvpn_ended(
+                "ERROR endpoint/openvpn-client[exit-a]: client terminated: no more remotes"
+            ),
+            Some(("exit-a", false))
+        );
+        for other in [
+            "INFO endpoint/openvpn-client[exit-a]: tunnel established to 192.0.2.1:1194 over udp",
+            "ERROR endpoint/wireguard[exit-a]: client terminated: x",
+        ] {
+            assert_eq!(openvpn_ended(other), None);
+        }
     }
 }

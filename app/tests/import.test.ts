@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportPreview } from '@proto';
+import { sampleLines } from '../src/lib/backend/mock-data';
 import { cleanName, recognize, serverRefused } from '../src/lib/backend/mock-import';
 import { buildConfirmation, effectiveIndices, initialSelection, presentPreview, presentResult } from '../src/lib/present/import';
 import { errorText } from '../src/lib/present/errors';
@@ -142,5 +143,21 @@ describe('mock recognizer', () => {
     const wg = recognize('[Interface]\nPrivateKey = x\n[Peer]\nEndpoint = 203.0.113.50:51820\n', '家用.conf');
     expect(wg.entries[0]).toMatchObject({ kind: 'wireguard', name: '家用', rejection: null });
     expect(wg.format).toBe('wireguard_conf');
+  });
+
+  it('reads an OpenVPN file and says when its login is still to be filled in', () => {
+    const file = 'client\ndev tun\nremote 203.0.113.60 1194\nauth-user-pass\n';
+    const r = recognize(file, '公司.ovpn');
+    expect(r.format).toBe('openvpn_conf');
+    expect(r.entries[0]).toMatchObject({ kind: 'openvpn', name: '公司', server: '203.0.113.60:1194', rejection: null });
+    expect(r.entries[0]?.warnings.map((w) => w.code)).toEqual(['login_missing']);
+    expect(recognize(file.replace('auth-user-pass\n', '')).entries[0]?.warnings).toEqual([]);
+  });
+
+  it('tells after the import where to fill in the login', () => {
+    const line = sampleLines(0).lines.find((l) => l.id === 'l-wg')!;
+    const result = { added: ['l-wg'], updated: [], unchanged: 0, failed: [], subscription_id: null };
+    expect(presentResult(result, [line]).next).toBe(copy.importer.resultNext);
+    expect(presentResult(result, [{ ...line, usable: false, unusable_reason: 'missing_login' }]).next).toBe(copy.importer.resultNeedsLogin);
   });
 });

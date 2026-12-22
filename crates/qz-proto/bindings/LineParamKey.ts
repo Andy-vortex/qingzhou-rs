@@ -3,4 +3,4 @@
 /**
  * One editable parameter. Lists are written separated by commas.
  */
-export type LineParamKey = "server" | "port" | "server_name" | "alpn" | "fingerprint" | "cert_check" | "cert_pins" | "method" | "reality_public_key" | "reality_short_id" | "path" | "host_header" | "service_name" | "port_hopping" | "hop_interval" | "obfs" | "handshake_server" | "peer_public_key" | "local_address" | "mtu" | "keepalive";
+export type LineParamKey = "server" | "port" | "server_name" | "alpn" | "fingerprint" | "cert_check" | "cert_pins" | "method" | "reality_public_key" | "reality_short_id" | "path" | "host_header" | "service_name" | "port_hopping" | "hop_interval" | "obfs" | "handshake_server" | "peer_public_key" | "local_address" | "mtu" | "keepalive" | "username";

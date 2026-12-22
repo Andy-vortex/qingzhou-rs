@@ -266,7 +266,7 @@ fn samples() -> Vec<(String, bool, &'static str)> {
         // mod.rs
         ("   ".to_owned(), true, "内容是空的。"),
         ("just some words".to_owned(), true,
-            "认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件。"),
+            "认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件、OpenVPN 配置文件（.ovpn）。"),
         ("https://sub.example.com/link".to_owned(), true, "这是订阅地址，请在“订阅”里添加，轻舟会下载里面的内容再导入。"),
         (format!("trojan://{SECRET_A}@203.0.113.125:443?sni=a.example.com#a\ntrojan://{SECRET_A}@203.0.113.125:443?sni=a.example.com#b"), true,
             "和第 1 条是同一条线路（协议、服务器、端口、传输设置和凭据都相同），跳过了。"),

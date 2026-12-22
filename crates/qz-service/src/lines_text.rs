@@ -17,7 +17,7 @@
 //! }
 //! ```
 //!
-//! Every line has exactly one of `link` (one share link, or the text of one WireGuard `.conf`),
+//! Every line has exactly one of `link` (one share link, or the text of one WireGuard `.conf` or OpenVPN `.ovpn`),
 //! `outbound` (one sing-box outbound or endpoint object) and `config` (a sing-box configuration
 //! fragment, an object with `outbounds` and/or `endpoints` arrays, for lines made of more than one
 //! outbound such as Shadowsocks over ShadowTLS); all are read by the ordinary import, and must
@@ -138,7 +138,7 @@ fn parse_line(line: &Value, options: &ImportOptions) -> (ImportEntry, Option<Imp
         ("link", Some(Value::String(link))) => link.clone(),
         ("outbound", Some(Value::Object(outbound))) => {
             let section = match outbound.get("type").and_then(Value::as_str) {
-                Some("wireguard") => "endpoints",
+                Some("wireguard" | "openvpn-client") => "endpoints",
                 _ => "outbounds",
             };
             let mut wrapper = Map::new();

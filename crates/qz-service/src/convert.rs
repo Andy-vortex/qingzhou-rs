@@ -301,6 +301,7 @@ pub(crate) fn line_kind(p: Protocol) -> LineKind {
         Protocol::Hysteria2 => LineKind::Hysteria2,
         Protocol::Tuic => LineKind::Tuic,
         Protocol::WireGuard => LineKind::Wireguard,
+        Protocol::OpenVpn => LineKind::Openvpn,
     }
 }
 
@@ -388,6 +389,7 @@ pub(crate) fn line_summary(
     let (usable, unusable_reason) = match &view.status {
         LineStatus::Ready => (true, None),
         LineStatus::MissingSecrets => (false, Some(qz_proto::UnusableReason::MissingSecret)),
+        LineStatus::MissingLogin => (false, Some(qz_proto::UnusableReason::MissingLogin)),
         LineStatus::Invalid(_) => (false, Some(qz_proto::UnusableReason::InvalidParameters)),
     };
     let (remembered_exit, remembered_at) = match &view.exit_check.mode {

@@ -13,7 +13,7 @@
 
 use crate::address::AddressPolicy;
 use crate::host::Host;
-use crate::import::build::{Raw, finish};
+use crate::import::build::{Raw, RawOpenVpn, finish};
 use crate::import::{Ctx, ImportOptions, InsecurePolicy};
 use crate::model::{
     CertVerify, Node, NodeSpec, NodeSpecG, Origin, SecretForm, Security, TlsOptions, Transport,
@@ -66,6 +66,8 @@ pub enum EditField {
     Mtu,
     /// WireGuard keepalive.
     Keepalive,
+    /// OpenVPN user name.
+    Username,
 }
 
 /// Why an edit was refused.
@@ -224,11 +226,17 @@ pub fn edit_fields<F: SecretForm>(spec: &NodeSpecG<F>) -> Vec<(EditField, String
             out.push((E::Mtu, w.mtu.to_string()));
             out.push((E::Keepalive, w.keepalive_secs.to_string()));
         }
+        NodeSpecG::OpenVpn(o) => {
+            if let Some(l) = &o.login {
+                out.push((E::Username, l.username.clone()));
+            }
+        }
     }
     out
 }
 
-/// The secret slots a node has.
+/// The secret slots a node has. The password of an OpenVPN line that asks for a login is listed even
+/// while it is still to be filled in.
 pub fn secret_slots<F: SecretForm>(spec: &NodeSpecG<F>) -> Vec<SecretSlot> {
     match spec {
         NodeSpecG::Shadowsocks(_) | NodeSpecG::Trojan(_) => vec![SecretSlot::Password],
@@ -246,6 +254,19 @@ pub fn secret_slots<F: SecretForm>(spec: &NodeSpecG<F>) -> Vec<SecretSlot> {
             let mut v = vec![SecretSlot::PrivateKey];
             if w.pre_shared_key.is_some() {
                 v.push(SecretSlot::PreSharedKey);
+            }
+            v
+        }
+        NodeSpecG::OpenVpn(o) => {
+            let mut v = Vec::new();
+            if o.login.is_some() {
+                v.push(SecretSlot::Password);
+            }
+            if o.client.is_some() {
+                v.push(SecretSlot::ClientKey);
+            }
+            if o.control.is_some() {
+                v.push(SecretSlot::ControlKey);
             }
             v
         }
@@ -278,6 +299,19 @@ pub fn secret_values(spec: &NodeSpec) -> Vec<(SecretSlot, Secret)> {
             let mut v = vec![(SecretSlot::PrivateKey, w.private_key.clone())];
             if let Some(p) = &w.pre_shared_key {
                 v.push((SecretSlot::PreSharedKey, p.clone()));
+            }
+            v
+        }
+        NodeSpecG::OpenVpn(o) => {
+            let mut v = Vec::new();
+            if let Some(p) = o.login.as_ref().and_then(|l| l.password.as_ref()) {
+                v.push((SecretSlot::Password, p.clone()));
+            }
+            if let Some(c) = &o.client {
+                v.push((SecretSlot::ClientKey, c.key.clone()));
+            }
+            if let Some(c) = &o.control {
+                v.push((SecretSlot::ControlKey, c.key.clone()));
             }
             v
         }
@@ -445,6 +479,38 @@ pub(crate) fn to_raw(node: &Node) -> Raw {
                 .map(|r| r.iter().map(|b| b.to_string()).collect())
                 .unwrap_or_default();
         }
+        NodeSpecG::OpenVpn(o) => {
+            raw.network = Some(o.network.as_str().to_owned());
+            raw.password = o.login.as_ref().and_then(|l| l.password.clone());
+            raw.openvpn = Some(Box::new(RawOpenVpn {
+                login: o.login.is_some(),
+                username: o.login.as_ref().map(|l| l.username.clone()),
+                ca: Some(o.ca.as_str().to_owned()),
+                client_certificate: o.client.as_ref().map(|c| c.certificate.as_str().to_owned()),
+                client_key: o.client.as_ref().map(|c| c.key.clone()),
+                control_kind: o.control.as_ref().map(|c| c.kind.as_str().to_owned()),
+                control_key: o.control.as_ref().map(|c| c.key.clone()),
+                control_direction: o
+                    .control
+                    .as_ref()
+                    .and_then(|c| c.direction)
+                    .map(|d| d.as_str().to_owned()),
+                server_name: o.server_name.as_ref().map(|n| n.value.clone()),
+                server_name_check: o.server_name.as_ref().map(|n| n.check.as_str().to_owned()),
+                require_server_role: o.require_server_role,
+                data_ciphers: Some(
+                    o.ciphers
+                        .iter()
+                        .map(|c| c.as_str())
+                        .collect::<Vec<_>>()
+                        .join(":"),
+                ),
+                cipher: None,
+                fallback_cipher: o.fallback_cipher.map(|c| c.as_str().to_owned()),
+                auth: Some(o.auth.as_str().to_owned()),
+                compression: o.compression.map(|c| c.directive().to_owned()),
+            }));
+        }
     }
     raw
 }
@@ -510,6 +576,12 @@ fn apply_field(
         E::LocalAddress => raw.wg_address = split(value),
         E::Mtu => raw.wg_mtu = opt(value),
         E::Keepalive => raw.wg_keepalive = opt(value),
+        E::Username => {
+            let name = opt(value).ok_or_else(|| EditError::new(Some(field), "账号不能是空的。"))?;
+            if let Some(o) = raw.openvpn.as_mut() {
+                o.username = Some(name);
+            }
+        }
     }
     Ok(())
 }
@@ -526,6 +598,12 @@ fn apply_secret(
     if !has {
         return Err(EditError::new(None, "这条线路没有这项密钥。"));
     }
+    if matches!(slot, SecretSlot::ClientKey | SecretSlot::ControlKey) {
+        return Err(EditError::new(
+            None,
+            "证书和密钥文件不能在这里换，请重新导入服务方给的 .ovpn 文件。",
+        ));
+    }
     match slot {
         SecretSlot::Password => raw.password = Some(value),
         SecretSlot::Uuid => raw.uuid = Some(value),
@@ -533,6 +611,8 @@ fn apply_secret(
         SecretSlot::ObfsPassword => raw.obfs_password = Some(value),
         SecretSlot::PrivateKey => raw.wg_private_key = Some(value),
         SecretSlot::PreSharedKey => raw.wg_psk = Some(value),
+        // Refused above: a certificate and its key only change together.
+        SecretSlot::ClientKey | SecretSlot::ControlKey => {}
     }
     Ok(())
 }

@@ -225,7 +225,13 @@ fn node_module_lines_pass_sing_box_check() {
         ProgramRoute::line("tool.exe", "exit-hy2-hop"),
         ProgramRoute::line("向日葵 15.exe", "exit-stlsaead"),
     ];
-    for selected in ["exit-vless", "exit-hy2-obfs", "exit-stls22", "exit-wg2"] {
+    for selected in [
+        "exit-vless",
+        "exit-hy2-obfs",
+        "exit-stls22",
+        "exit-wg2",
+        "exit-ovpn",
+    ] {
         for mode in [Hot, Single] {
             for with_programs in [false, true] {
                 let mut o = options_with(

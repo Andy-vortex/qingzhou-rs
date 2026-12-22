@@ -26,7 +26,8 @@ pub const MAX_RAW_NAME_BYTES: usize = qz_node::limits::MAX_RAW_NAME_BYTES;
 pub const MAX_LINK_BYTES: usize = qz_node::limits::MAX_LINK_BYTES;
 /// Largest line parameters (`outbound` / `config`) of one line, written as compact JSON, in
 /// bytes: room for the largest inline certificate the importer accepts
-/// (`qz_node::limits::MAX_PEM_BYTES`, 16 KiB) plus every other field.
+/// (`qz_node::limits::MAX_PEM_BYTES`, 16 KiB; for OpenVPN all certificates together) plus every
+/// other field, OpenVPN's two key files (4 KiB each) included.
 pub const MAX_LINE_PARAMS_BYTES: usize = 2 * qz_node::limits::MAX_PEM_BYTES;
 /// Largest `ui` part, written as compact JSON, in bytes.
 pub const MAX_UI_BYTES: usize = 64 * 1024;

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use zeroize::{Zeroize, Zeroizing};
 
-use crate::limits::MAX_FIELD_BYTES;
+use crate::limits::{MAX_FIELD_BYTES, MAX_OPENVPN_KEY_BYTES};
 
 /// A secret string. Zeroed on drop, redacted in `Debug`, no `Display`, no `Serialize`.
 #[derive(Clone, Zeroize, zeroize::ZeroizeOnDrop)]
@@ -26,11 +26,20 @@ impl Secret {
     /// Builds a secret from user input: non-empty, at most [`MAX_FIELD_BYTES`], no control
     /// characters. The input buffer is consumed; on failure it is zeroed.
     pub fn new(value: String) -> Result<Self, SecretError> {
+        Self::checked(value, MAX_FIELD_BYTES)
+    }
+
+    /// As [`Secret::new`], with the length `slot` allows: key files are longer than passwords.
+    pub fn for_slot(slot: SecretSlot, value: String) -> Result<Self, SecretError> {
+        Self::checked(value, slot.max_bytes())
+    }
+
+    fn checked(value: String, max: usize) -> Result<Self, SecretError> {
         let secret = Secret(value);
         if secret.0.is_empty() {
             return Err(SecretError::Empty);
         }
-        if secret.0.len() > MAX_FIELD_BYTES {
+        if secret.0.len() > max {
             return Err(SecretError::TooLong);
         }
         if secret.0.chars().any(char::is_control) {
@@ -124,9 +133,33 @@ pub enum SecretSlot {
     PrivateKey,
     /// WireGuard peer pre-shared key.
     PreSharedKey,
+    /// OpenVPN client private key, packed into one line.
+    ClientKey,
+    /// OpenVPN control-channel key (`tls-auth`, `tls-crypt`, `tls-crypt-v2`), packed into one line.
+    ControlKey,
 }
 
 impl SecretSlot {
+    /// Every slot.
+    pub const ALL: [SecretSlot; 8] = [
+        SecretSlot::Password,
+        SecretSlot::Uuid,
+        SecretSlot::ShadowTlsPassword,
+        SecretSlot::ObfsPassword,
+        SecretSlot::PrivateKey,
+        SecretSlot::PreSharedKey,
+        SecretSlot::ClientKey,
+        SecretSlot::ControlKey,
+    ];
+
+    /// Longest value the slot holds, in bytes.
+    pub const fn max_bytes(self) -> usize {
+        match self {
+            SecretSlot::ClientKey | SecretSlot::ControlKey => MAX_OPENVPN_KEY_BYTES,
+            _ => MAX_FIELD_BYTES,
+        }
+    }
+
     /// Stable key used in the serialized bag.
     pub fn key(self) -> &'static str {
         match self {
@@ -136,6 +169,8 @@ impl SecretSlot {
             SecretSlot::ObfsPassword => "obfs_password",
             SecretSlot::PrivateKey => "private_key",
             SecretSlot::PreSharedKey => "pre_shared_key",
+            SecretSlot::ClientKey => "client_key",
+            SecretSlot::ControlKey => "control_key",
         }
     }
 
@@ -147,6 +182,8 @@ impl SecretSlot {
             "obfs_password" => SecretSlot::ObfsPassword,
             "private_key" => SecretSlot::PrivateKey,
             "pre_shared_key" => SecretSlot::PreSharedKey,
+            "client_key" => SecretSlot::ClientKey,
+            "control_key" => SecretSlot::ControlKey,
             _ => return None,
         })
     }
@@ -172,7 +209,7 @@ pub enum SecretBagError {
     Malformed,
     /// A key is not a known slot.
     UnknownSlot,
-    /// A value failed [`Secret::new`].
+    /// A value failed [`Secret::for_slot`].
     InvalidValue(SecretError),
 }
 
@@ -236,8 +273,8 @@ impl SecretBag {
         let mut bag = SecretBag::new();
         for (key, mut value) in wrapped {
             let slot = SecretSlot::from_key(&key).ok_or(SecretBagError::UnknownSlot)?;
-            let secret =
-                Secret::new(std::mem::take(&mut *value)).map_err(SecretBagError::InvalidValue)?;
+            let secret = Secret::for_slot(slot, std::mem::take(&mut *value))
+                .map_err(SecretBagError::InvalidValue)?;
             bag.insert(slot, secret);
         }
         Ok(bag)
@@ -323,14 +360,7 @@ mod tests {
 
     #[test]
     fn slot_keys_match_serde_names() {
-        for slot in [
-            SecretSlot::Password,
-            SecretSlot::Uuid,
-            SecretSlot::ShadowTlsPassword,
-            SecretSlot::ObfsPassword,
-            SecretSlot::PrivateKey,
-            SecretSlot::PreSharedKey,
-        ] {
+        for slot in SecretSlot::ALL {
             assert_eq!(
                 serde_json::to_string(&slot).unwrap(),
                 format!("\"{}\"", slot.key())

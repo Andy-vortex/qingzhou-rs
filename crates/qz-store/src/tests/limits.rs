@@ -6,9 +6,9 @@ use crate::error::StoreError;
 use crate::limits::{MAX_LINES, MAX_PROGRAMS, MAX_SUBSCRIPTIONS};
 use crate::model::Routing;
 
-// Every content the limits allow (about 1.6 MiB) fits the sealed-file limit (2 MiB).
+// Every content the limits allow (about 2 MiB) fits the sealed-file limit (2 MiB).
 const _: () = assert!(crate::limits::SECRETS_WORST_CASE_BYTES <= crate::limits::MAX_SECRETS_BYTES);
-const _: () = assert!(crate::limits::SECRETS_WORST_CASE_BYTES < 1_700_000);
+const _: () = assert!(crate::limits::SECRETS_WORST_CASE_BYTES < 2_090_000);
 
 #[test]
 fn line_count_is_bounded() {
@@ -80,7 +80,7 @@ fn secrets_of_one_line_are_bounded() {
 #[test]
 fn worst_case_secrets_file_fits_the_sealed_limit() {
     use crate::files::Secrets;
-    use crate::limits::{MAX_LINE_SECRET_BYTES, SECRETS_WORST_CASE_BYTES};
+    use crate::limits::{MAX_EXTRA_SECRET_BYTES, MAX_LINE_SECRET_BYTES, SECRETS_WORST_CASE_BYTES};
     use crate::validate::json_escaped_len;
     use qz_node::{NodeId, Secret, SecretBag, SecretSlot, SubscriptionId};
 
@@ -96,6 +96,8 @@ fn worst_case_secrets_file_fits_the_sealed_limit() {
         SecretSlot::PreSharedKey,
     ];
     let mut secrets = Secrets::default();
+    // The key files of all lines share one allowance: here it goes to as few lines as possible.
+    let mut extra = MAX_EXTRA_SECRET_BYTES;
     for i in 0..MAX_LINES {
         let mut bag = SecretBag::new();
         let mut total = 0;
@@ -107,6 +109,13 @@ fn worst_case_secrets_file_fits_the_sealed_limit() {
             bag.insert(*slot, Secret::new(value).unwrap());
         }
         assert_eq!(total, MAX_LINE_SECRET_BYTES);
+        for slot in [SecretSlot::ClientKey, SecretSlot::ControlKey] {
+            let take = extra.min(slot.max_bytes());
+            if take > 0 {
+                bag.insert(slot, Secret::for_slot(slot, "k".repeat(take)).unwrap());
+                extra -= take;
+            }
+        }
         let id = NodeId::parse(&format!("{i:0>32}")).unwrap();
         secrets.lines.insert((id, u64::MAX), bag);
     }
@@ -123,10 +132,11 @@ fn worst_case_secrets_file_fits_the_sealed_limit() {
         "{} > {SECRETS_WORST_CASE_BYTES}",
         encoded.len()
     );
+    assert_eq!(extra, 0);
     // The bound is not loose by more than the slack of the shapes above (slot names shorter
     // than the longest, URLs a few bytes short of 4 x 2048).
     assert!(
-        encoded.len() + 32 * 1024 > SECRETS_WORST_CASE_BYTES,
+        encoded.len() + 64 * 1024 > SECRETS_WORST_CASE_BYTES,
         "{}",
         encoded.len()
     );
@@ -213,4 +223,62 @@ fn subscription_urls_are_validated() {
     assert_eq!(ok.host(), "sub.example.com");
     let v6 = SubscriptionUrl::new("https://[2001:db8::1]:443/x".to_owned()).unwrap();
     assert_eq!(v6.host(), "[2001:db8::1]");
+}
+
+#[test]
+fn key_files_are_kept_and_their_total_is_limited() {
+    use crate::limits::{MAX_EXTRA_SECRET_BYTES, MAX_LINE_SECRET_BYTES};
+    let dir = tempdir();
+    let (store, _) = open(dir.path());
+    // The longest private key accepted: about 2.5 KiB beyond the ordinary allowance per line.
+    let key = format!("PRIVATE KEY:{}", "QUJD".repeat(1020));
+    let extra_each = key.len() + 512 + "fake-password".len() - MAX_LINE_SECRET_BYTES;
+    let fits = MAX_EXTRA_SECRET_BYTES / extra_each;
+    let lines = |from: usize, n: usize| -> Vec<NewLine> {
+        (from..from + n)
+            .map(|i| {
+                openvpn(
+                    &format!("ovpn {i}"),
+                    Some(("fake-user", "fake-password")),
+                    &key,
+                )
+            })
+            .collect()
+    };
+    let ids = store.add_lines(lines(0, fits)).unwrap();
+    let node = store.node(&ids[0]).unwrap();
+    let qz_node::NodeSpec::OpenVpn(o) = &node.spec else {
+        panic!()
+    };
+    assert_eq!(o.client.as_ref().unwrap().key.expose(), key);
+    let err = store.add_lines(lines(fits, 1)).unwrap_err();
+    assert!(matches!(err, StoreError::LimitExceeded(_)), "{err:?}");
+    assert!(err.to_string().contains("OpenVPN"), "{err}");
+    assert_eq!(store.lines().len(), fits);
+    // Other lines are not affected, and removing one makes room.
+    store.add_lines(vec![ss("plain", 1, "fake")]).unwrap();
+    store.remove_lines(&ids[..1]).unwrap();
+    store.add_lines(lines(fits, 1)).unwrap();
+    drop(store);
+    // Read back from the files.
+    let (store, _) = open(dir.path());
+    assert_eq!(store.lines().len(), fits + 1);
+    assert!(store.lines().iter().all(|l| l.status == LineStatus::Ready));
+}
+
+#[test]
+fn a_line_waiting_for_its_login_is_kept_but_not_ready() {
+    let dir = tempdir();
+    let (store, _) = open(dir.path());
+    let key = "PRIVATE KEY:QUJD";
+    let ids = store.add_lines(vec![openvpn("work", None, key)]).unwrap();
+    assert_eq!(
+        store.line(&ids[0]).unwrap().status,
+        LineStatus::MissingLogin
+    );
+    assert!(store.node(&ids[0]).unwrap().spec.missing_login());
+    store
+        .replace_line(&ids[0], openvpn("work", Some(("alice", "fake-pw")), key))
+        .unwrap();
+    assert_eq!(store.line(&ids[0]).unwrap().status, LineStatus::Ready);
 }

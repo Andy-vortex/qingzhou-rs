@@ -510,3 +510,61 @@ fn line_id_of_tag_refuses_everything_else() {
     let long = format!("{LINE_TAG_PREFIX}{}", "x".repeat(33));
     assert_eq!(line_id_of_tag(&long), None);
 }
+
+/// An OpenVPN line connects as soon as the core loads it, so hot mode loads only those in use.
+#[test]
+fn hot_mode_loads_an_openvpn_line_only_when_it_is_used() {
+    const OVPN: &str = "exit-ovpn";
+    const OTHER: &str = "exit-ovpn-tcp";
+    let loaded = |o: &BuildOptions| -> Vec<String> {
+        loaded_lines(&o.lines, o.mode, &o.selected, &o.program_routes)
+            .iter()
+            .map(|l| l.tag.clone())
+            .filter(|t| t.starts_with(OVPN))
+            .collect()
+    };
+    let with = |selected: &str, routes: Vec<ProgramRoute>| {
+        let mut o = with_routes(selected, Hot, routes);
+        o.lines.extend(
+            all_sample_lines()
+                .into_iter()
+                .filter(|l| l.tag.starts_with(OVPN)),
+        );
+        o
+    };
+    for (selected, routes, want) in [
+        (WG, vec![], vec![]),
+        (OVPN, vec![], vec![OVPN]),
+        (WG, vec![ProgramRoute::line("game.exe", OTHER)], vec![OTHER]),
+        (
+            OVPN,
+            vec![ProgramRoute::line("game.exe", OTHER)],
+            vec![OVPN, OTHER],
+        ),
+        (WG, vec![ProgramRoute::blocked("game.exe")], vec![]),
+    ] {
+        let o = with(selected, routes);
+        assert_eq!(loaded(&o), want, "{selected}");
+        let c = build_ok(&o);
+        assert!(problems(&c, &o).is_empty());
+        let text = c.to_string();
+        for tag in [OVPN, OTHER, "exit-ovpn-v2"] {
+            assert_eq!(
+                text.contains(&format!("\"{tag}\"")),
+                want.contains(&tag),
+                "{selected} {tag}"
+            );
+        }
+        // Everything that waits silently is still there to switch to.
+        assert!(text.contains(&format!("\"{HY2}\"")));
+    }
+    // A single WireGuard line next to an unused OpenVPN line is alone in the core: it keeps its keepalive.
+    let mut o = with(WG, vec![]);
+    o.lines
+        .retain(|l| l.tag == WG || l.tag.starts_with("exit-ovpn"));
+    let c = build_ok(&o);
+    assert_ne!(
+        c["endpoints"][0]["peers"][0]["persistent_keepalive_interval"],
+        json!(0)
+    );
+}

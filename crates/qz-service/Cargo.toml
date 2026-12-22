@@ -44,6 +44,7 @@ qz-winsvc.workspace = true
 qz-winsys.workspace = true
 
 [dev-dependencies]
+qz-node = { workspace = true, features = ["samples"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "time", "net", "test-util"] }
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 

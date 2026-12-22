@@ -421,7 +421,7 @@ impl Secrets {
         for entry in parsed.lines {
             let mut bag = SecretBag::new();
             for (slot, mut value) in entry.bag {
-                match Secret::new(std::mem::take(&mut *value)) {
+                match Secret::for_slot(slot, std::mem::take(&mut *value)) {
                     Ok(s) => bag.insert(slot, s),
                     Err(_) => return Decoded::Corrupt,
                 }

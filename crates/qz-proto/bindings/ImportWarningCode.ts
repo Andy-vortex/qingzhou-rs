@@ -3,4 +3,4 @@
 /**
  * Something worth pointing out about an importable entry.
  */
-export type ImportWarningCode = "insecure_tls" | "dropped_field" | "dropped_routing_field" | "value_replaced" | "punycode" | "name_cleaned" | "name_truncated" | "name_generated" | "private_server" | "pin_not_convertible";
+export type ImportWarningCode = "insecure_tls" | "dropped_field" | "dropped_routing_field" | "value_replaced" | "punycode" | "name_cleaned" | "name_truncated" | "name_generated" | "private_server" | "pin_not_convertible" | "login_missing" | "server_role_unchecked";

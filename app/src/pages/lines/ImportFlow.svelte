@@ -55,7 +55,7 @@
 
   const preview = $derived(flow.preview ? presentPreview(flow.preview) : null);
   const commitKeys = $derived(flow.preview ? effectiveIndices(flow.preview, { accept, confirmed }) : []);
-  const result = $derived(flow.result ? presentResult(flow.result) : null);
+  const result = $derived(flow.result ? presentResult(flow.result, app.lines.lines) : null);
 
   const methods = [
     { value: 'paste', label: c.methodPaste },
@@ -199,7 +199,7 @@
           {:else if method === 'file'}
             <div class="file-row">
               <span class="t3 file-label">{c.fileLabel}</span>
-              <input bind:this={fileInput} class="sr-only" type="file" accept=".conf,.json,.txt,.yaml,.yml" onchange={onFile} tabindex="-1" aria-hidden="true" />
+              <input bind:this={fileInput} class="sr-only" type="file" accept=".ovpn,.conf,.json,.txt,.yaml,.yml" onchange={onFile} tabindex="-1" aria-hidden="true" />
               <Button variant="glass" onclick={() => fileInput?.click()}>{c.fileChoose}</Button>
               <span class="t4 truncate" class:tone-accent={dragging}>{dragging ? c.fileDrop : fileName ? c.fileChosen(fileName) : c.fileHint}</span>
             </div>

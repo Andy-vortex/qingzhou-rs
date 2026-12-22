@@ -70,6 +70,8 @@ pub enum LineParamKey {
     Mtu,
     /// WireGuard keepalive in seconds (0 to 600; 0 is off).
     Keepalive,
+    /// OpenVPN user name.
+    Username,
 }
 
 /// Which secret of a line.
@@ -77,7 +79,7 @@ pub enum LineParamKey {
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "snake_case")]
 pub enum SecretSlotName {
-    /// Password or key (Shadowsocks, Trojan, Hysteria2, TUIC; the inner key of ShadowTLS).
+    /// Password or key (Shadowsocks, Trojan, Hysteria2, TUIC, OpenVPN; the inner key of ShadowTLS).
     Password,
     /// User id (VMess, VLESS, TUIC).
     Uuid,
@@ -89,6 +91,10 @@ pub enum SecretSlotName {
     PrivateKey,
     /// WireGuard pre-shared key.
     PreSharedKey,
+    /// OpenVPN client private key (only replaced by importing the file again).
+    ClientKey,
+    /// OpenVPN `tls-auth` / `tls-crypt` key (only replaced by importing the file again).
+    ControlKey,
 }
 
 /// One parameter and its current (or new) value.
@@ -124,7 +130,7 @@ pub struct LineParams {
     /// The line.
     pub line_id: LineId,
     /// Protocol id (`shadowsocks`, `shadowtls`, `vmess`, `vless`, `trojan`, `hysteria2`,
-    /// `tuic`, `wireguard`).
+    /// `tuic`, `wireguard`, `openvpn`).
     pub protocol: String,
     /// The parameters can be changed here. False for lines from a subscription (the next
     /// refresh would overwrite a change); see `locked_reason`.

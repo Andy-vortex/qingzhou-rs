@@ -19,6 +19,9 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 
 use crate::host::{DomainName, Host};
 use crate::limits::{MAX_FIELD_BYTES, MAX_LIST_ITEMS, MAX_PEM_BYTES, MAX_PORT_RANGES};
+use crate::openvpn::{
+    OpenVpnClientCertificate, OpenVpnControlWrap, OpenVpnLogin, OpenVpnSpec, unpack_private_key,
+};
 use crate::secret::{Secret, SecretBag, SecretSlot};
 use crate::text::{clean_name, hex, http_token_ok};
 
@@ -1239,6 +1242,9 @@ pub enum NodeSpecG<F: SecretForm> {
     Tuic(TuicSpec<F>),
     /// WireGuard.
     WireGuard(WireGuardSpec<F>),
+    /// OpenVPN.
+    #[serde(rename = "openvpn")]
+    OpenVpn(Box<OpenVpnSpec<F>>),
 }
 
 /// Specification with secrets.
@@ -1264,6 +1270,9 @@ pub enum Protocol {
     Tuic,
     /// WireGuard.
     WireGuard,
+    /// OpenVPN.
+    #[serde(rename = "openvpn")]
+    OpenVpn,
 }
 
 impl Protocol {
@@ -1278,6 +1287,7 @@ impl Protocol {
             Protocol::Hysteria2 => "Hysteria2",
             Protocol::Tuic => "TUIC",
             Protocol::WireGuard => "WireGuard",
+            Protocol::OpenVpn => "OpenVPN",
         }
     }
 
@@ -1292,6 +1302,7 @@ impl Protocol {
             Protocol::Hysteria2 => "hysteria2",
             Protocol::Tuic => "tuic",
             Protocol::WireGuard => "wireguard",
+            Protocol::OpenVpn => "openvpn",
         }
     }
 }
@@ -1308,6 +1319,7 @@ impl<F: SecretForm> NodeSpecG<F> {
             NodeSpecG::Hysteria2(_) => Protocol::Hysteria2,
             NodeSpecG::Tuic(_) => Protocol::Tuic,
             NodeSpecG::WireGuard(_) => Protocol::WireGuard,
+            NodeSpecG::OpenVpn(_) => Protocol::OpenVpn,
         }
     }
 
@@ -1322,11 +1334,12 @@ impl<F: SecretForm> NodeSpecG<F> {
             NodeSpecG::Hysteria2(s) => &s.server,
             NodeSpecG::Tuic(s) => &s.server,
             NodeSpecG::WireGuard(s) => &s.server,
+            NodeSpecG::OpenVpn(s) => &s.server,
         }
     }
 
     /// TLS options whose certificate is checked (none for ShadowTLS's borrowed handshake,
-    /// REALITY, plain or WireGuard).
+    /// REALITY, plain, WireGuard, or OpenVPN, which checks the server against its own CA).
     pub fn tls(&self) -> Option<&TlsOptions> {
         match self {
             NodeSpecG::Vmess(s) => match &s.tls {
@@ -1350,6 +1363,18 @@ impl<F: SecretForm> NodeSpecG<F> {
         self.tls().is_some_and(|t| t.verify == CertVerify::Insecure)
     }
 
+    /// Whether the line still needs a user name or password before it can connect (an OpenVPN file
+    /// that asks for a login without holding one).
+    pub fn missing_login(&self) -> bool {
+        matches!(self, NodeSpecG::OpenVpn(o) if o.missing_login())
+    }
+
+    /// Whether the line has a password that is still to be filled in.
+    pub fn missing_password(&self) -> bool {
+        matches!(self, NodeSpecG::OpenVpn(o)
+            if o.login.as_ref().is_some_and(|l| l.password.is_none()))
+    }
+
     /// The stable duplicate key (no secrets involved).
     pub fn dedup_key(&self) -> DedupKey {
         use sha2::{Digest, Sha256};
@@ -1366,6 +1391,7 @@ impl<F: SecretForm> NodeSpecG<F> {
         match self {
             NodeSpecG::ShadowTls(s) => put(s.server_name.as_str()),
             NodeSpecG::WireGuard(w) => put(&w.peer_public_key.to_base64()),
+            NodeSpecG::OpenVpn(o) => put(o.network.as_str()),
             NodeSpecG::Vless(VlessSpec {
                 security: Security::Reality(r),
                 ..
@@ -1428,6 +1454,10 @@ impl SpecError {
         SpecError {
             message: message.into(),
         }
+    }
+
+    pub(crate) fn unreadable() -> Self {
+        SpecError::new(crate::text::STORED_UNREADABLE)
     }
 }
 
@@ -1608,6 +1638,7 @@ impl<F: SecretForm> NodeSpecG<F> {
                 }
                 Ok(())
             }
+            NodeSpecG::OpenVpn(o) => o.check_structure().map_err(SpecError::new),
         }
     }
 }
@@ -1652,6 +1683,31 @@ impl NodeSpec {
                     .as_ref()
                     .map_or(&[][..], |p| p.expose().as_bytes()),
             ],
+            NodeSpecG::OpenVpn(o) => {
+                fn secret(s: Option<&Secret>) -> &[u8] {
+                    s.map_or("", Secret::expose).as_bytes()
+                }
+                vec![
+                    o.login.as_ref().map_or("", |l| &l.username).as_bytes(),
+                    secret(o.login.as_ref().and_then(|l| l.password.as_ref())),
+                    secret(o.client.as_ref().map(|c| &c.key)),
+                    secret(o.control.as_ref().map(|c| &c.key)),
+                ]
+            }
+        }
+    }
+
+    /// Completes a missing OpenVPN login with the one of `other`, unless a different user name is
+    /// given already. Changes nothing else.
+    pub fn fill_login_from(&mut self, other: &NodeSpec) {
+        if !self.missing_login() {
+            return;
+        }
+        if let (NodeSpecG::OpenVpn(a), NodeSpecG::OpenVpn(b)) = (self, other)
+            && let (Some(mine), Some(theirs)) = (&mut a.login, &b.login)
+            && (mine.username.is_empty() || mine.username == theirs.username)
+        {
+            *mine = theirs.clone();
         }
     }
 
@@ -1683,6 +1739,19 @@ impl NodeSpec {
                 check_wg_key(w.private_key.expose(), "私钥")?;
                 if let Some(psk) = &w.pre_shared_key {
                     check_wg_key(psk.expose(), "预共享密钥")?;
+                }
+                Ok(())
+            }
+            NodeSpecG::OpenVpn(o) => {
+                if let Some(c) = &o.client
+                    && unpack_private_key(c.key.expose()).is_none()
+                {
+                    return Err(SpecError::new("OpenVPN 客户端私钥写得不对。"));
+                }
+                if let Some(c) = &o.control
+                    && c.kind.unpack_key(c.key.expose()).is_none()
+                {
+                    return Err(SpecError::new("OpenVPN 控制通道密钥写得不对。"));
                 }
                 Ok(())
             }
@@ -1724,6 +1793,9 @@ pub enum SourceFormat {
     ClashYaml,
     /// WireGuard `.conf`.
     WireGuardConf,
+    /// OpenVPN `.ovpn` or `.conf`.
+    #[serde(rename = "openvpn_conf")]
+    OpenVpnConf,
 }
 
 /// Provenance of a node.
@@ -1891,6 +1963,42 @@ fn map_spec<A: SecretForm, B: SecretForm, M: SecretMap<A, B>>(
             keepalive_secs: s.keepalive_secs,
             reserved: s.reserved,
         }),
+        NodeSpecG::OpenVpn(s) => NodeSpecG::OpenVpn(Box::new(OpenVpnSpec {
+            server: s.server.clone(),
+            network: s.network,
+            login: match &s.login {
+                Some(l) => Some(OpenVpnLogin {
+                    username: l.username.clone(),
+                    password: match &l.password {
+                        Some(p) => Some(m.text(SecretSlot::Password, p)?),
+                        None => None,
+                    },
+                }),
+                None => None,
+            },
+            ca: s.ca.clone(),
+            client: match &s.client {
+                Some(c) => Some(OpenVpnClientCertificate {
+                    certificate: c.certificate.clone(),
+                    key: m.text(SecretSlot::ClientKey, &c.key)?,
+                }),
+                None => None,
+            },
+            control: match &s.control {
+                Some(c) => Some(OpenVpnControlWrap {
+                    kind: c.kind,
+                    direction: c.direction,
+                    key: m.text(SecretSlot::ControlKey, &c.key)?,
+                }),
+                None => None,
+            },
+            server_name: s.server_name.clone(),
+            require_server_role: s.require_server_role,
+            ciphers: s.ciphers.clone(),
+            fallback_cipher: s.fallback_cipher,
+            auth: s.auth,
+            compression: s.compression,
+        })),
     })
 }
 

@@ -291,6 +291,55 @@ const PEER: &[Field] = &[
     opt("reserved", Kind::Reserved),
 ];
 
+const CONTROL_WRAP: &[Field] = &[
+    req("type", Kind::Str),
+    req("key", Kind::StrList(1, 1)),
+    opt("direction", Kind::Str),
+];
+
+/// TLS of OpenVPN: the server must present a certificate signed by the given authority. No paths, and none of the
+/// options that lower what is accepted (`certificate_profile`, `version_min`, `cipher`).
+const TLS_OPENVPN: &[Field] = &[
+    req("certificate", Kind::StrList(1, 1)),
+    opt("client_certificate", Kind::StrList(1, 1)),
+    opt("client_key", Kind::StrList(1, 1)),
+    opt("server_name", Kind::Str),
+    opt("server_name_type", Kind::Str),
+    req("remote_certificate_tls", Kind::Str),
+    opt("control_wrap", Kind::Obj(CONTROL_WRAP)),
+];
+
+/// OpenVPN endpoint: `system` must be false and `route_no_pull` true (the server may not set routes), no other server
+/// than its own (`servers`), no static key mode.
+const OPENVPN: &[Field] = &[
+    req("type", Kind::Str),
+    req("tag", Kind::Str),
+    req("server", Kind::Str),
+    req("server_port", Kind::Port),
+    req("network", Kind::Str),
+    opt("username", Kind::Str),
+    opt("password", Kind::Str),
+    req("tls", Kind::Obj(TLS_OPENVPN)),
+    req("data_ciphers", Kind::StrList(1, 8)),
+    opt("data_ciphers_fallback", Kind::Str),
+    req("auth", Kind::Str),
+    opt("compression", Kind::Str),
+    opt("compression_lzo", Kind::Str),
+    req("route_no_pull", Kind::Bool),
+    req("system", Kind::Bool),
+];
+
+/// Data ciphers of OpenVPN lines: authenticated, or AES-CBC with a digest. No 64-bit blocks, no `none`.
+const OPENVPN_CIPHERS: [&str; 7] = [
+    "AES-256-GCM",
+    "AES-192-GCM",
+    "AES-128-GCM",
+    "CHACHA20-POLY1305",
+    "AES-256-CBC",
+    "AES-192-CBC",
+    "AES-128-CBC",
+];
+
 /// The role a node plays in its line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Role {
@@ -342,6 +391,7 @@ pub(crate) fn check_node(
         (Role::Main { paired: false }, "hysteria2") => (HYSTERIA2, "hysteria2"),
         (Role::Main { paired: false }, "tuic") => (TUIC, "tuic"),
         (Role::Main { paired: false }, "wireguard") => (WIREGUARD, "wireguard"),
+        (Role::Main { paired: false }, "openvpn-client") => (OPENVPN, "openvpn-client"),
         _ => {
             report
                 .problems
@@ -367,7 +417,14 @@ pub(crate) fn check_node(
         format!("tag 必须是 {expected_tag}"),
     );
     if let Some(network) = obj.get("network") {
-        p.require(network.as_str() == Some("tcp"), "network 只能是 tcp");
+        if protocol == "openvpn-client" {
+            p.require(
+                matches!(network.as_str(), Some("udp" | "tcp")),
+                "network 只能是 udp 或 tcp",
+            );
+        } else {
+            p.require(network.as_str() == Some("tcp"), "network 只能是 tcp");
+        }
     }
     match protocol {
         "shadowsocks" => p.shadowsocks(obj, role == Role::Main { paired: true }, line_tag),
@@ -378,6 +435,7 @@ pub(crate) fn check_node(
         "hysteria2" => p.hysteria2(obj, allow_insecure),
         "tuic" => p.tuic(obj, allow_insecure),
         "wireguard" => p.wireguard(obj),
+        "openvpn-client" => p.openvpn(obj),
         _ => {}
     }
     if let Some(transport) = obj.get("transport").and_then(Value::as_object) {
@@ -749,6 +807,47 @@ impl Checker<'_> {
                 "对端的 allowed_ips 只能是 0.0.0.0/0 和 ::/0",
             );
         }
+    }
+
+    fn openvpn(&mut self, obj: &Obj) {
+        self.require(
+            obj.get("system") == Some(&Value::Bool(false))
+                && obj.get("route_no_pull") == Some(&Value::Bool(true)),
+            "system 必须是 false，route_no_pull 必须是 true（路由不由服务器决定）",
+        );
+        let cipher = |v: &Value| v.as_str().is_some_and(|c| OPENVPN_CIPHERS.contains(&c));
+        self.require(
+            obj.get("data_ciphers")
+                .and_then(Value::as_array)
+                .is_some_and(|l| l.iter().all(cipher))
+                && obj.get("data_ciphers_fallback").is_none_or(cipher),
+            "加密方式只能是 AES-GCM、AES-CBC 或 CHACHA20-POLY1305",
+        );
+        let tls = obj.get("tls").and_then(Value::as_object);
+        let text = |key: &str| {
+            tls.and_then(|t| t.get(key))
+                .and_then(Value::as_array)
+                .and_then(|l| l.first())
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+        };
+        self.require(
+            text("certificate").contains("-----BEGIN CERTIFICATE-----"),
+            "必须有 CA 证书",
+        );
+        self.require(
+            obj.contains_key("username") && obj.contains_key("password")
+                || text("client_key").contains("PRIVATE KEY-----"),
+            "必须有账号密码或客户端证书",
+        );
+        self.require(
+            matches!(
+                tls.and_then(|t| t.get("remote_certificate_tls"))
+                    .and_then(Value::as_str),
+                Some("server" | "none")
+            ),
+            "remote_certificate_tls 只能是 server 或 none",
+        );
     }
 
     fn transport_values(&mut self, transport: &Obj) {

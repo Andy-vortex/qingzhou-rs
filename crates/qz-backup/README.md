@@ -117,18 +117,18 @@ const content = JSON.parse(Buffer.concat([d.update(body.subarray(0, body.length 
 
 | 字段 | 说明 |
 |---|---|
-| `link` / `outbound` / `config` | 三者恰好写一个，与轻舟线路文本相同。`link`：一条分享链接或一个 WireGuard `.conf` 的全文。`outbound`：一个 sing-box 出站对象（`type` 为 `wireguard` 时是 endpoint 对象）。`config`：一个 sing-box 配置片段，对象里只读 `outbounds` 和 `endpoints` 两个数组（至少有一个，其余键不读、恢复时也不保留），用于由几个出站合成的线路，例如 Shadowsocks 经 `detour` 连 ShadowTLS。都按普通导入的全部规则读取（密钥除外，见表下"恢复时密钥逐字节保留"），必须恰好读出一条线路；读出零条或多条时报在 `lines[i]`，`config` 不是对象或里面没有这两个数组时报在 `lines[i].config`，数组位置写的不是数组时报在 `lines[i].config.outbounds` / `lines[i].config.endpoints` |
+| `link` / `outbound` / `config` | 三者恰好写一个，与轻舟线路文本相同。`link`：一条分享链接或一个 WireGuard `.conf` 的全文。`outbound`：一个 sing-box 出站对象（`type` 为 `wireguard` 或 `openvpn-client` 时是 endpoint 对象）。`config`：一个 sing-box 配置片段，对象里只读 `outbounds` 和 `endpoints` 两个数组（至少有一个，其余键不读、恢复时也不保留），用于由几个出站合成的线路，例如 Shadowsocks 经 `detour` 连 ShadowTLS。都按普通导入的全部规则读取（密钥除外，见表下"恢复时密钥逐字节保留"），必须恰好读出一条线路；读出零条或多条时报在 `lines[i]`，`config` 不是对象或里面没有这两个数组时报在 `lines[i].config`，数组位置写的不是数组时报在 `lines[i].config.outbounds` / `lines[i].config.endpoints` |
 | `name` | 显示名，覆盖参数里的名字 |
 | `verification` | 与 `LineVerifyMode` 完全相同：`learn`、`fixed { exits }`、`follow_domain { domain, grace_minutes? }`；缺省为 `learn` |
 | `grace_minutes` | `follow_domain` 宽限分钟数的简写（只能和 `follow_domain` 一起用），读取时接受，写出时不用 |
 | `via_relay` | 服务器只是中转；缺省 false |
 | `pinned` | 星标；缺省 false |
 | `subscription` | 所属订阅在 `subscriptions` 里的下标；缺省表示手动添加的线路 |
-| `source` | 来源：`origin`（`manual` / `file`，只用于不属于订阅的线路）、`format`（`share_link`、`sing_box_json`、`sip008_json`、`clash_yaml`、`wire_guard_conf`）、`base64_wrapped`；各项可缺省，缺省时取读参数得到的值（手动、参数的格式、未经 base64 包装） |
+| `source` | 来源：`origin`（`manual` / `file`，只用于不属于订阅的线路）、`format`（`share_link`、`sing_box_json`、`sip008_json`、`clash_yaml`、`wire_guard_conf`、`openvpn_conf`）、`base64_wrapped`；各项可缺省，缺省时取读参数得到的值（手动、参数的格式、未经 base64 包装） |
 | `name_edited` | 用户改过名字（订阅更新时保留名字）；缺省 false |
 | `insecure_confirmed` | 用户曾允许这条线路不校验证书。不校验证书的线路必须写 `true`，否则这一条不合法（迁移工具：旧版里不校验证书的线路写 `true`） |
 
-本包写出线路参数时（`body_from_node`）：ShadowTLS 写 `config: { "outbounds": [Shadowsocks 出站, ShadowTLS 出站] }`，其余都写 `outbound`；`tag` 是显示名（ShadowTLS 出站是显示名加 `-tls`）；TLS 的服务器名、ALPN、uTLS 指纹只在线路里有值时才写；信任的证书写成 sing-box 的行数组（相邻几行拼成一项，每项不超过 1 KiB，拼回去与原文一字不差）；Hysteria2 端口跳跃时 `server_port` 与 `server_ports` 都写；WireGuard 写 endpoint 形式。这些都是导入能原样读回的写法，`tests/lines.rs` 对每种协议核对"写出再读回得到同一条线路"。
+本包写出线路参数时（`body_from_node`）：ShadowTLS 写 `config: { "outbounds": [Shadowsocks 出站, ShadowTLS 出站] }`，其余都写 `outbound`；`tag` 是显示名（ShadowTLS 出站是显示名加 `-tls`）；TLS 的服务器名、ALPN、uTLS 指纹只在线路里有值时才写；信任的证书写成 sing-box 的行数组（相邻几行拼成一项，每项不超过 1 KiB，拼回去与原文一字不差）；Hysteria2 端口跳跃时 `server_port` 与 `server_ports` 都写；WireGuard 和 OpenVPN 写 endpoint 形式（OpenVPN 的账号密码还没填时也照写，恢复后仍是待填状态）。这些都是导入能原样读回的写法，`tests/lines.rs` 对每种协议核对"写出再读回得到同一条线路"。
 
 **恢复时密钥逐字节保留，只做校验。** 读线路参数时（`draft_from_line`，经 qz-node 的 `import_text_keeping_secrets`），密码、ShadowTLS 密码、混淆密码这些自由格式的密钥原样取用：只检查不为空、不超过 1024 字节、没有换行或控制字符，不像粘贴、文件、订阅导入和修改参数那样先去首尾空白、再去一对成对的半角引号。这些密钥第一次导入时已经规整过一次，再规整一次会悄悄改掉真实密钥（首尾带空格的被削掉，带两层引号的再去一层）。所以存储里的密钥是什么，导出就写什么，恢复回来还是什么；迁移工具写旧版的密钥时也照原样写，不要自己规整。固定格式的密钥（VMess / VLESS / TUIC 的用户 ID、WireGuard 私钥和预共享密钥）不同：恢复时和普通导入一样，先去首尾空白、再去一对成对的半角引号，然后读成标准写法。这几种只存标准写法，规整不会把它变成另一个有效值，所以一对引号和首尾空白都不影响，读回来是标准写法。读不出来的仍然不合法：带两层引号的、内容本身不对的，以及首尾带换行或制表符的（原样模式下先按原样校验，换行和制表符是控制字符）。这时整份备份报在 `lines[i]`：用户看到"第 N 条线路的参数不完整或不正确，无法恢复。"；`FieldError` 的 `detail` 是导入给出的原因，例如"用户 ID 写得不对……"；服务按 qz-proto 的约定只把字段路径交给界面。迁移工具写固定格式的密钥时建议写标准形式，带一对引号也读得出。
 
@@ -289,6 +289,6 @@ const content = JSON.parse(Buffer.concat([d.update(body.subarray(0, body.length 
 
 - `tests/envelope.rs`：不加密与加密的往返、口令错、密文任一字节被改、外层每个参数被改、截断、超限、版本不认识、各部分缺省、不认识的字段、BOM、固定的加密样例（`tests/data/sample-encrypted.json`，口令见 `tests/common/mod.rs`，由 Node 脚本生成，守住格式不被无意改动）。
 - `tests/content.rs`：每类非法值的字段路径与中文句子。
-- `tests/lines.rs`：每种协议（Shadowsocks、ShadowTLS、VMess、VLESS、Trojan、Hysteria2、TUIC、WireGuard 及其各种变体）写出再读回得到同一条线路，直接读回和经加密文件读回都核对；首尾带空格、带一层或两层引号、带全角引号或全角空格的密钥恢复时逐字节保留，同样的文字普通导入仍规整；固定格式的密钥带一对引号或首尾空白时读成标准写法，带两层引号、内容不对或首尾带换行、制表符的整条拒绝并在 `detail` 里写明原因。
+- `tests/lines.rs`：每种协议（Shadowsocks、ShadowTLS、VMess、VLESS、Trojan、Hysteria2、TUIC、WireGuard、OpenVPN 及其各种变体）写出再读回得到同一条线路，直接读回和经加密文件读回都核对；首尾带空格、带一层或两层引号、带全角引号或全角空格的密钥恢复时逐字节保留，同样的文字普通导入仍规整；固定格式的密钥带一对引号或首尾空白时读成标准写法，带两层引号、内容不对或首尾带换行、制表符的整条拒绝并在 `detail` 里写明原因。
 - `tests/store.rs`（Windows）：真实存储里的一份线路库备份后恢复到空存储，逐字段相同；存储里首尾带空格、带一层或两层引号、带全角引号或全角空格的密钥，导出（不加密和加密各一次）后恢复到空存储或恢复回原存储，读回逐字节相同，导出也不报"读回有差异"；恢复到已有数据的存储时按上面的规则并入（重复线路保留编号和分流指向、同地址订阅不重复加、多余线路不动、分流整体替换并算出消失几条、预览的每一项和中文句子）；超过线路上限时整份拒绝；缺密钥、读不回来、读回有差异的线路如实报告。
 - `tests/node_interop.rs`：本机有 `node` 时，核对 Node 脚本写的不加密备份轻舟能读、Node 能解开固定样例、双方互相解开对方加密的备份；没有 `node` 时跳过并在输出里说明。

@@ -5,13 +5,14 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
-use super::build::{Raw, failure, finish, secret};
+use super::build::{Raw, RawOpenVpn, failure, finish, secret};
 use super::reader::{FieldError, Obj, depth_exceeds, scalar_text};
 use super::uri::redacted;
 use super::{Ctx, FailureKind, ImportFailure, ImportOptions, ImportedNode, Sink};
 use crate::limits::MAX_DEPTH;
 use crate::model::{Protocol, SourceFormat};
 use crate::notice::{Notice, NoticeCode};
+use crate::openvpn::{ControlWrapKind, pack_private_key};
 use crate::text::short_name;
 
 /// Most items in a `certificate` list (a chain written one line per item; 16 KiB of PEM is
@@ -194,6 +195,7 @@ fn outbounds(items: &[(&Map<String, Value>, bool)], ctx: &Ctx<'_>, sink: &mut Si
             "hysteria2" => generic(m, Protocol::Hysteria2, excerpt, ctx),
             "tuic" => generic(m, Protocol::Tuic, excerpt, ctx),
             "wireguard" => wireguard(m, *is_endpoint, excerpt, ctx),
+            "openvpn-client" => openvpn(m, excerpt, ctx),
             k if NON_PROXY_TYPES.contains(&k) => {
                 ignored += 1;
                 continue;
@@ -593,6 +595,122 @@ fn wireguard(
     }
     obj.leftovers(&mut raw.notices);
     finish(Protocol::WireGuard, raw, ctx)
+}
+
+/// A sing-box 1.14 `openvpn-client` endpoint.
+fn openvpn(
+    m: &Map<String, Value>,
+    excerpt: String,
+    ctx: &Ctx<'_>,
+) -> Result<ImportedNode, ImportFailure> {
+    let obj = Obj::new(m, "");
+    let f = |e| field_failure(e, &excerpt);
+    let refuse = |message: &str| Err(failure(FailureKind::UnsupportedFeature, message, &excerpt));
+    let mut raw = start(&obj, &excerpt)?;
+    raw.network = obj.text(&["network"]).map_err(f)?;
+    raw.password = read_secret(&obj, "password", "密码", &excerpt)?;
+    if obj
+        .text(&["mode"])
+        .map_err(f)?
+        .is_some_and(|m| !m.is_empty() && m != "tls")
+    {
+        return refuse("轻舟只支持 OpenVPN 的 TLS 模式，不支持静态密钥模式。");
+    }
+    if obj.has("servers") {
+        return refuse("轻舟的一条 OpenVPN 线路只能有一个服务器（server），不支持 servers。");
+    }
+    if obj.has("static_challenge") {
+        return refuse("这台服务器每次登录都要输入动态验证码，轻舟暂不支持。");
+    }
+    if obj.has("fragment") {
+        return refuse("这份配置要求 OpenVPN 自己分片（fragment），轻舟不支持。");
+    }
+    let list = |o: &Obj<'_>, key: &str| -> Result<Option<String>, ImportFailure> {
+        let lines = o
+            .long_text_list(&[key], MAX_PEM_LINES, crate::limits::MAX_PEM_BYTES)
+            .map_err(f)?;
+        Ok((!lines.is_empty()).then(|| lines.join("\n")))
+    };
+    let mut o = RawOpenVpn {
+        username: obj.text(&["username"]).map_err(f)?,
+        fallback_cipher: obj.text(&["data_ciphers_fallback"]).map_err(f)?,
+        auth: obj.text(&["auth"]).map_err(f)?,
+        // Named without a value: still to be filled in.
+        login: obj.has("username"),
+        // Absent means "server" in the core.
+        require_server_role: true,
+        ..RawOpenVpn::default()
+    };
+    let ciphers = obj.text_list(&["data_ciphers"], false).map_err(f)?;
+    if !ciphers.is_empty() {
+        o.data_ciphers = Some(ciphers.join(":"));
+    }
+    let set =
+        |v: Option<String>| v.filter(|v| !matches!(v.as_str(), "" | "none" | "disabled" | "off"));
+    if let Some(v) = set(obj.text(&["compression"]).map_err(f)?).filter(|v| v != "no") {
+        o.compression = Some(format!("compress {v}"));
+    }
+    if let Some(v) = set(obj.text(&["compression_lzo"]).map_err(f)?) {
+        // Never compressing what is sent is how every LZO line is written.
+        let v = if v == "asym" { "yes" } else { v.as_str() };
+        o.compression = Some(format!("comp-lzo {v}"));
+    }
+    if let Some(tls) = obj.object("tls").map_err(f)? {
+        for key in [
+            "peer_fingerprint",
+            "crl_path",
+            "remote_certificate_ku",
+            "remote_certificate_eku",
+        ] {
+            if tls.has(key) {
+                return refuse(
+                    "这份配置用了轻舟不支持的服务器证书核对方式；忽略它会降低安全性，所以没有导入。",
+                );
+            }
+        }
+        o.ca = list(&tls, "certificate")?;
+        o.client_certificate = list(&tls, "client_certificate")?;
+        if let Some(key) = list(&tls, "client_key")?.map(zeroize::Zeroizing::new) {
+            o.client_key = Some(
+                pack_private_key(&key)
+                    .map_err(|m| failure(FailureKind::InvalidField, m, &excerpt))?,
+            );
+        }
+        o.server_name = tls.text(&["server_name"]).map_err(f)?;
+        // The core compares the common name when the kind is absent.
+        o.server_name_check = tls
+            .text(&["server_name_type"])
+            .map_err(f)?
+            .or(Some("name".to_owned()));
+        match tls.text(&["remote_certificate_tls"]).map_err(f)?.as_deref() {
+            None | Some("" | "server") => {}
+            Some("none") => o.require_server_role = false,
+            Some(_) => return refuse("“remote_certificate_tls”只能是 server 或 none。"),
+        }
+        if let Some(wrap) = tls.object("control_wrap").map_err(f)? {
+            let kind = wrap.text(&["type"]).map_err(f)?.unwrap_or_default();
+            o.control_direction = wrap.text(&["direction"]).map_err(f)?;
+            if let Some(key) = list(&wrap, "key")?.map(zeroize::Zeroizing::new) {
+                let Some(k) = ControlWrapKind::parse(&kind) else {
+                    return refuse(
+                        "“control_wrap”的 type 要是 tls_auth、tls_crypt 或 tls_crypt_v2。",
+                    );
+                };
+                o.control_key = Some(
+                    k.pack_key(&key)
+                        .map_err(|m| failure(FailureKind::InvalidField, m, &excerpt))?,
+                );
+            }
+            o.control_kind = Some(kind);
+            wrap.leftovers(&mut raw.notices);
+        }
+        tls.leftovers(&mut raw.notices);
+    }
+    // Written the same way for every line, whatever the source says.
+    obj.ignore(&["route_no_pull", "system"]);
+    obj.leftovers(&mut raw.notices);
+    raw.openvpn = Some(Box::new(o));
+    finish(Protocol::OpenVpn, raw, ctx)
 }
 
 fn sip008(root: &Map<String, Value>, ctx: &Ctx<'_>, sink: &mut Sink) {

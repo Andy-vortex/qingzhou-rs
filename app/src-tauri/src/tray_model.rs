@@ -558,6 +558,7 @@ pub fn line_label(line: &LineSummary) -> String {
 pub fn unusable_text(reason: Option<UnusableReason>) -> &'static str {
     match reason {
         Some(UnusableReason::MissingSecret) => text::LINE_MISSING_SECRET,
+        Some(UnusableReason::MissingLogin) => text::LINE_MISSING_LOGIN,
         Some(UnusableReason::InvalidParameters) => text::LINE_INVALID_PARAMETERS,
         None => text::LINE_UNUSABLE,
     }
@@ -1067,6 +1068,9 @@ mod tests {
         let mut invalid = line("i", "旧参数", false);
         invalid.unusable_reason = Some(UnusableReason::InvalidParameters);
         assert_eq!(line_label(&invalid), "旧参数\t不可用 · 参数已失效");
+        let mut login = line("l", "公司", false);
+        login.unusable_reason = Some(UnusableReason::MissingLogin);
+        assert_eq!(line_label(&login), "公司\t不可用 · 还没填账号密码");
         let mut unknown = line("u", "未知", false);
         unknown.unusable_reason = None;
         assert_eq!(line_label(&unknown), "未知\t不可用");

@@ -30,6 +30,8 @@ pub(crate) mod kinds {
     pub const SETTINGS: &str = "settings";
     /// Rule sets updated or failed.
     pub const RULES: &str = "rules";
+    /// An OpenVPN line ended for good while connected.
+    pub const OPENVPN: &str = "openvpn";
     /// Port exhaustion (qz-diag's kind).
     pub const PORTS: &str = qz_diag::ports::EVENT_KIND;
     /// A diagnostics package was exported (qz-diag's kind).
@@ -95,6 +97,7 @@ pub(crate) fn kind_of(entry: &EventEntry) -> Option<ActivityKind> {
         kinds::SUBSCRIPTION => ActivityKind::SubscriptionUpdated,
         kinds::SETTINGS => ActivityKind::SettingsChanged,
         kinds::RULES => ActivityKind::RulesUpdated,
+        kinds::OPENVPN => ActivityKind::CheckFailed,
         kinds::PORTS => ActivityKind::PortsExhausted,
         kinds::DIAGNOSTICS => ActivityKind::DiagnosticsExported,
         kinds::BACKUP_EXPORTED => ActivityKind::BackupExported,

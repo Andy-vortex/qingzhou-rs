@@ -292,11 +292,18 @@ pub(crate) fn register_line_secrets(
         if let Some(ip) = server_ip(host, resolved) {
             entries.push((SensitiveKind::Server, ip.to_string()));
         }
+        let node_username = match &node.spec {
+            qz_node::NodeSpec::OpenVpn(o) => o.login.as_ref().map(|l| l.username.clone()),
+            _ => None,
+        };
         let (_, bag) = node.split();
         for slot in bag.slots() {
             if let Some(secret) = bag.get(slot) {
                 entries.push((SensitiveKind::Secret, secret.expose().to_owned()));
             }
+        }
+        if let Some(name) = node_username.filter(|n| !n.is_empty()) {
+            entries.push((SensitiveKind::User, name));
         }
         sanitizer.set_group(&format!("line-{}", view.id.as_str()), entries);
     }
@@ -436,7 +443,7 @@ pub(crate) fn program_line_problem(
         return Some((P::Deleted, crate::text::LINE_DELETED_REASON.to_owned()));
     };
     match &view.status {
-        LineStatus::MissingSecrets | LineStatus::Invalid(_) => Some((
+        LineStatus::MissingSecrets | LineStatus::MissingLogin | LineStatus::Invalid(_) => Some((
             P::Unavailable,
             unavailable_reason_for(Some(&view.status)).to_owned(),
         )),
@@ -467,6 +474,7 @@ pub(crate) fn unavailable_reason_for(status: Option<&LineStatus>) -> &'static st
     match status {
         None => "线路已不存在",
         Some(LineStatus::MissingSecrets) => "线路缺少密钥",
+        Some(LineStatus::MissingLogin) => "线路还没有填账号密码",
         Some(LineStatus::Invalid(_)) => "线路参数无效",
         Some(LineStatus::Ready) => "线路没有装入（服务器地址未解析或超出可装入的数量）",
     }
@@ -702,7 +710,15 @@ impl Builder {
     ) -> Result<Built, String> {
         let ready = ready_lines(&self.store);
         let Some(selected) = ready.iter().find(|v| v.id.as_str() == line) else {
-            return Err(crate::text::LINE_UNUSABLE.to_owned());
+            return Err(self
+                .store
+                .lines()
+                .iter()
+                .find(|v| v.id.as_str() == line)
+                .map_or(crate::text::LINE_UNUSABLE, |v| {
+                    crate::text::line_unusable(&v.status)
+                })
+                .to_owned());
         };
         let mut routing = self.store.routing().routing;
         routing.direct_programs.retain(|p| !skip.contains(p));
@@ -716,7 +732,14 @@ impl Builder {
         let mut wanted: Vec<&qz_store::LineView> = vec![selected];
         wanted.extend(ready.iter().filter(|v| v.id != selected.id && pinned(v)));
         if config_mode == qz_config::SwitchMode::Hot {
-            wanted.extend(ready.iter().filter(|v| v.id != selected.id && !pinned(v)));
+            // OpenVPN lines connect as soon as the core loads them, and servers often allow one
+            // session per account: only the ones in use are loaded. Switching to another one
+            // restarts the core.
+            wanted.extend(ready.iter().filter(|v| {
+                v.id != selected.id
+                    && !pinned(v)
+                    && v.profile.spec.protocol() != qz_node::Protocol::OpenVpn
+            }));
         }
         let resolved = lock(&self.resolved).clone();
         let policy = AddressPolicy::default();
@@ -893,6 +916,10 @@ mod tests {
         assert_eq!(
             unavailable_reason_for(Some(&LineStatus::MissingSecrets)),
             "线路缺少密钥"
+        );
+        assert_eq!(
+            unavailable_reason_for(Some(&LineStatus::MissingLogin)),
+            "线路还没有填账号密码"
         );
         assert_eq!(
             unavailable_reason_for(Some(&LineStatus::Invalid("x".to_owned()))),

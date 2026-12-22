@@ -42,7 +42,14 @@ export function fingerprintChoices(current: string, allowNone: boolean): Array<{
 export const fingerprintRequired = (p: LineParams): boolean => p.params.some((x) => x.key === 'reality_public_key');
 
 /** Shown at the top of the form; everything else goes under "more parameters". */
-export const COMMON_KEYS: readonly LineParamKey[] = ['server', 'port'];
+export const COMMON_KEYS: readonly LineParamKey[] = ['server', 'port', 'username'];
+
+/** Keys that only come with the provider's file: importing it again is the way to change them. */
+export const FILE_SECRETS: readonly SecretSlotName[] = ['client_key', 'control_key'];
+
+/** Secrets still to be filled in before the line can be used: their boxes open by themselves. */
+export const missingSecrets = (p: LineParams, line: { unusable_reason: string | null }): SecretSlotName[] =>
+  p.editable && line.unusable_reason === 'missing_login' ? p.secrets.filter((s) => !s.set && !FILE_SECRETS.includes(s.slot)).map((s) => s.slot) : [];
 
 export interface ParamRows {
   common: LineParam[];

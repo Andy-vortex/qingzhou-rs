@@ -15,7 +15,7 @@ import { toShellInfo } from '../src/lib/backend/tauri';
 import type { ScenarioId } from '../src/lib/backend/scenario-ids';
 import { copy } from '../src/lib/copy';
 import { parseUrl } from '../src/lib/url';
-import { localCheck, paramRows, paramsUpdate, presentSelfTest } from '../src/lib/present/params';
+import { localCheck, missingSecrets, paramRows, paramsUpdate, presentSelfTest } from '../src/lib/present/params';
 import { sampleSelfTest } from '../src/lib/backend/mock-extras';
 import SelfTestResult from '../src/components/SelfTestResult.svelte';
 
@@ -47,7 +47,7 @@ afterEach(() => {
 describe('wording tables', () => {
   it('every parameter key has a name and a one-line explanation', () => {
     const keys = union('LineParamKey');
-    expect(keys.length).toBe(21);
+    expect(keys.length).toBe(22);
     for (const k of keys) {
       const entry = (copy.params.keys as Record<string, { label: string; hint: string }>)[k];
       expect(entry?.label, k).toBeTruthy();
@@ -129,6 +129,22 @@ describe('line parameters', () => {
     expect((await b.getLineFingerprints('l-a')).wireguard_public_key).toBeNull();
     await b.setLineParams({ line_id: 'l-a', params: [], secrets: [{ slot: 'password', value: 'typed-secret' }] });
     expect(JSON.stringify(await b.getLineParams('l-a'))).not.toContain('typed-secret');
+  });
+
+  it('asks for a missing OpenVPN login, and makes the line usable once it has both halves', async () => {
+    const { b } = await startWith('params-openvpn', 'lines');
+    const line = () => app.lines.lines.find((l) => l.id === 'l-ovpn')!;
+    const p = await b.getLineParams('l-ovpn');
+    // The user name is shown at the top; only the password box opens, never one for a key file.
+    expect(paramRows(p).common.map((x) => x.key)).toEqual(['server', 'port', 'username']);
+    expect(missingSecrets(p, line())).toEqual(['password']);
+    expect(missingSecrets(p, { unusable_reason: null })).toEqual([]);
+    await b.setLineParams({ line_id: 'l-ovpn', params: [{ key: 'username', value: 'alice' }], secrets: [] });
+    await settle();
+    expect(line().unusable_reason).toBe('missing_login');
+    await b.setLineParams({ line_id: 'l-ovpn', params: [], secrets: [{ slot: 'password', value: 'typed-secret' }] });
+    await settle();
+    expect(line()).toMatchObject({ usable: true, unusable_reason: null });
   });
 
   it('opens the parameter panel from the preview scenario, read-only for a subscription line', async () => {

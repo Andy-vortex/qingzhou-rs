@@ -155,7 +155,7 @@
 ```
 
 - `format` 必须是 `qingzhou-lines`，`version` 目前只能是 `1`；版本不认识时整份拒绝（`invalid_argument`）。
-- 每条线路三选一，恰好写一个：`link`（一条分享链接，或一个 WireGuard `.conf` 的全文）、`outbound`（一个 sing-box 出站对象；`type` 为 `wireguard` 时按 endpoint 读），或 `config`（一个 sing-box 配置片段：对象，含 `outbounds` 和/或 `endpoints` 数组，其余键不读）。`config` 用于在 sing-box 里由几个出站合成的一条线路，例如 Shadowsocks 经 `detour` 连 ShadowTLS：一个 `outbound` 对象放不下，写成 `ss://` 加插件参数的链接又带不了 uTLS 指纹，密码里有分号时也写不进去。它们按现有导入的全部规则解析和检查，且必须恰好读出一条线路：读出零条或多条时这一条失败，`rejection.message` 点名所用的字段（如"config 里只能有一条线路，这里读出了不止一条。"）；写了两个或三个时同样失败并点名写了哪些。
+- 每条线路三选一，恰好写一个：`link`（一条分享链接，或一个 WireGuard `.conf`、OpenVPN `.ovpn` 的全文）、`outbound`（一个 sing-box 出站对象；`type` 为 `wireguard` 或 `openvpn-client` 时按 endpoint 读），或 `config`（一个 sing-box 配置片段：对象，含 `outbounds` 和/或 `endpoints` 数组，其余键不读）。`config` 用于在 sing-box 里由几个出站合成的一条线路，例如 Shadowsocks 经 `detour` 连 ShadowTLS：一个 `outbound` 对象放不下，写成 `ss://` 加插件参数的链接又带不了 uTLS 指纹，密码里有分号时也写不进去。它们按现有导入的全部规则解析和检查，且必须恰好读出一条线路：读出零条或多条时这一条失败，`rejection.message` 点名所用的字段（如"config 里只能有一条线路，这里读出了不止一条。"）；写了两个或三个时同样失败并点名写了哪些。
 - 可选设置：`name`（显示名，覆盖链接里的名字）、`verification`（与 `LineVerifyMode` 完全相同：`learn`、`fixed { exits }`、`follow_domain { domain, grace_minutes? }`）、`via_relay`（服务器只是中转）、`pinned`（星标）、`grace_minutes`（`follow_domain` 的宽限分钟数的简写，只能与 `follow_domain` 一起用，1 到 1440）。不写的设置取默认值；更新已有线路时，不写的设置保持原值。
 - 不认识的字段忽略。认识但值不对的字段让这一条失败，预览里这一条的 `rejection.message` 点名字段（如"设置 verification.exits[0] 的值不对，这一条没有导入。"）。
 - 预览里每条的 `settings`（`ImportedSettings { verification?, via_relay?, pinned? }`）给出这一条带的设置，`name` 已是覆盖后的名字；确认导入后这些设置才生效。

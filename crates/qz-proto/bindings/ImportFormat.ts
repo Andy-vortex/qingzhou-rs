@@ -3,4 +3,4 @@
 /**
  * Format the service recognised.
  */
-export type ImportFormat = "share_links" | "sing_box_json" | "sip008_json" | "clash_yaml" | "wireguard_conf" | "qingzhou_lines";
+export type ImportFormat = "share_links" | "sing_box_json" | "sip008_json" | "clash_yaml" | "wireguard_conf" | "openvpn_conf" | "qingzhou_lines";

@@ -6,7 +6,7 @@
   import Icon from '../../components/Icon.svelte';
   import { app } from '../../lib/state/app.svelte';
   import { copy } from '../../lib/copy';
-  import { FINGERPRINTS, localCheck, fingerprintChoices, fingerprintRequired, paramRows, paramsUpdate, type ParamsDraft } from '../../lib/present/params';
+  import { FILE_SECRETS, FINGERPRINTS, localCheck, missingSecrets, fingerprintChoices, fingerprintRequired, paramRows, paramsUpdate, type ParamsDraft } from '../../lib/present/params';
   import Menu from '../../components/Menu.svelte';
   import { errorText, isLinkError, isTimeout, serviceDetail, serviceMessage } from '../../lib/present/errors';
   import TechDetails from '../../components/TechDetails.svelte';
@@ -55,6 +55,7 @@
     if (!p) return;
     params = p;
     values = Object.fromEntries(p.params.map((x) => [x.key, x.value]));
+    replacing = missingSecrets(p, line);
   }
 
   async function showPrints() {
@@ -222,14 +223,18 @@
           <li class="secret">
             <div class="secret-head">
               <span class="t3 grow">{t.secrets[s.slot]}</span>
-              <span class="t4">{replacing.includes(s.slot) ? t.replacePending : s.set ? t.secretSet : t.secretUnset}</span>
+              <span class="t4">{replacing.includes(s.slot) && s.set ? t.replacePending : s.set ? t.secretSet : t.secretUnset}</span>
               {#if s.set && !fp}
                 <Button variant="text" busy={printsLoading} onclick={showPrints}>{t.showFingerprint}</Button>
               {/if}
-              {#if editable}
-                <Button variant="text" onclick={() => toggleReplace(s.slot)}>
-                  {replacing.includes(s.slot) ? copy.actions.cancelPlain : t.replace}
-                </Button>
+              {#if FILE_SECRETS.includes(s.slot)}
+                {#if editable}<span class="t4">{t.replaceByImport}</span>{/if}
+              {:else}
+                {#if editable}
+                  <Button variant="text" onclick={() => toggleReplace(s.slot)}>
+                    {replacing.includes(s.slot) ? copy.actions.cancelPlain : t.replace}
+                  </Button>
+                {/if}
               {/if}
             </div>
             {#if fp}

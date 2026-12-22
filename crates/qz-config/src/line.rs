@@ -10,7 +10,7 @@ use crate::error::ConfigError;
 pub enum LineKind {
     /// In `outbounds`.
     Outbound,
-    /// In `endpoints` (WireGuard since sing-box 1.11). An endpoint is also an inbound: its peer can open connections.
+    /// In `endpoints` (WireGuard, OpenVPN). An endpoint is also an inbound: its peer can open connections.
     Endpoint,
 }
 
@@ -22,7 +22,8 @@ pub struct Line {
     pub tag: String,
     /// Outbound or endpoint.
     pub kind: LineKind,
-    /// The sing-box type of the main node (`shadowsocks`, `vmess`, `vless`, `trojan`, `hysteria2`, `tuic`, `wireguard`).
+    /// The sing-box type of the main node (`shadowsocks`, `vmess`, `vless`, `trojan`, `hysteria2`, `tuic`, `wireguard`,
+    /// `openvpn-client`).
     pub protocol: String,
     /// The outbound or endpoint object, with `type` and `tag` already set.
     pub node: Value,
@@ -107,14 +108,15 @@ impl ProgramRoute {
 /// How lines are loaded.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SwitchMode {
-    /// Every line loaded behind the `exit` selector; switching never leaves the tunnel.
+    /// Every line loaded behind the `exit` selector; switching never leaves the tunnel. OpenVPN lines are the exception:
+    /// see [`loaded_lines`].
     Hot,
     /// Only the selected line (and those the program routes use) loaded; switching restarts the core.
     Single,
 }
 
 /// The protocols a line may have and where each lives.
-pub const PROTOCOLS: [(&str, LineKind); 7] = [
+pub const PROTOCOLS: [(&str, LineKind); 8] = [
     ("shadowsocks", LineKind::Outbound),
     ("vmess", LineKind::Outbound),
     ("vless", LineKind::Outbound),
@@ -122,7 +124,11 @@ pub const PROTOCOLS: [(&str, LineKind); 7] = [
     ("hysteria2", LineKind::Outbound),
     ("tuic", LineKind::Outbound),
     ("wireguard", LineKind::Endpoint),
+    (OPENVPN, LineKind::Endpoint),
 ];
+
+/// The sing-box type of an OpenVPN line.
+const OPENVPN: &str = "openvpn-client";
 
 /// The kind a protocol must have, or `None` for an unsupported protocol.
 pub fn protocol_kind(protocol: &str) -> Option<LineKind> {
@@ -194,8 +200,18 @@ pub fn tag_problem(tag: &str) -> Option<&'static str> {
     None
 }
 
-/// The lines a configuration loads: all of them in hot mode; in single mode the selected one and those the program routes
-/// use (a blocked program uses none). Order is the order given.
+impl Line {
+    /// Whether the core connects the line as soon as it is loaded, selected or not. An OpenVPN server usually allows one
+    /// session per account, so a line that is only waiting to be selected would push out another line (or another
+    /// device) using the same account.
+    pub fn connects_when_loaded(&self) -> bool {
+        self.protocol == OPENVPN
+    }
+}
+
+/// The lines a configuration loads: the selected one and those the program routes use (a blocked program uses none); in
+/// hot mode also every other line that stays silent until traffic is sent through it
+/// ([`Line::connects_when_loaded`]). Order is the order given.
 pub fn loaded_lines<'a>(
     lines: &'a [Line],
     mode: SwitchMode,
@@ -205,7 +221,7 @@ pub fn loaded_lines<'a>(
     lines
         .iter()
         .filter(|l| {
-            mode == SwitchMode::Hot
+            (mode == SwitchMode::Hot && !l.connects_when_loaded())
                 || l.tag == selected
                 || routes.iter().any(|r| r.line_tag() == Some(l.tag.as_str()))
         })
