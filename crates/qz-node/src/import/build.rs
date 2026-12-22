@@ -8,12 +8,12 @@ use crate::host::{Host, parse_host};
 use crate::import::{Ctx, FailureKind, ImportFailure, ImportedNode, InsecurePolicy};
 use crate::limits::{MAX_LIST_ITEMS, MAX_NOTICES_PER_NODE, MAX_PORT_RANGES};
 use crate::model::{
-    Alpn, CertVerify, DisplayName, Fingerprint, HeaderName, HttpPath, Hy2Obfs, Hysteria2Spec,
-    IpPrefix, NodeDraft, NodeSource, NodeSpec, ObfsKind, PemCertificate, Port, PortHopping,
-    PortRange, Protocol, RealityOptions, RealityPublicKey, Security, ServerEndpoint, ServiceName,
-    ShadowTlsSpec, ShadowsocksSpec, ShortId, SpkiPin, SsMethod, TlsOptions, Transport, TrojanSpec,
-    TuicCongestion, TuicSpec, TuicUdpRelay, UserId, VlessFlow, VlessSpec, VmessSecurity, VmessSpec,
-    WgPublicKey, WireGuardSpec, WsEarlyData,
+    Alpn, AnyTlsSpec, CertVerify, DisplayName, Fingerprint, HeaderName, HttpPath, Hy2Obfs,
+    Hysteria2Spec, IpPrefix, NodeDraft, NodeSource, NodeSpec, ObfsKind, PemCertificate, Port,
+    PortHopping, PortRange, Protocol, RealityOptions, RealityPublicKey, Security, ServerEndpoint,
+    ServiceName, ShadowTlsSpec, ShadowsocksSpec, ShortId, SpkiPin, SsMethod, TlsOptions, Transport,
+    TrojanSpec, TuicCongestion, TuicSpec, TuicUdpRelay, UserId, VlessFlow, VlessSpec,
+    VmessSecurity, VmessSpec, WgPublicKey, WireGuardSpec, WsEarlyData,
 };
 use crate::notice::{Notice, NoticeCode};
 use crate::openvpn::{
@@ -1224,6 +1224,33 @@ pub(crate) fn finish(
                 password,
                 tls,
                 transport,
+            })
+        }
+        Protocol::AnyTls => {
+            let password = b.password(&mut raw)?;
+            match nonempty(raw.security.take())
+                .map(|s| s.to_ascii_lowercase())
+                .as_deref()
+            {
+                None | Some("tls") | Some("true") => {}
+                Some(other) => {
+                    return Err(b.fail(
+                        FailureKind::UnsupportedFeature,
+                        format!("AnyTLS 只能用 TLS，轻舟不支持“{}”。", short_name(other)),
+                    ));
+                }
+            }
+            let tls = b.tls(&mut raw, true, default_sni.as_ref())?;
+            if b.transport(&mut raw)?.is_some() {
+                return Err(b.fail(
+                    FailureKind::UnsupportedFeature,
+                    "AnyTLS 只能直接连接，不能再套 WebSocket、gRPC 等传输方式。",
+                ));
+            }
+            NodeSpec::AnyTls(AnyTlsSpec {
+                server: server.clone(),
+                password,
+                tls,
             })
         }
         Protocol::Hysteria2 => {

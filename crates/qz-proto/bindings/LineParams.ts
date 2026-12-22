@@ -12,7 +12,7 @@ export type LineParams = {
  */
 line_id: LineId, 
 /**
- * Protocol id (`shadowsocks`, `shadowtls`, `vmess`, `vless`, `trojan`, `hysteria2`,
+ * Protocol id (`shadowsocks`, `shadowtls`, `vmess`, `vless`, `trojan`, `anytls`, `hysteria2`,
  * `tuic`, `wireguard`, `openvpn`).
  */
 protocol: string, 

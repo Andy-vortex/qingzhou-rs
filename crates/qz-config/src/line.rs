@@ -22,7 +22,7 @@ pub struct Line {
     pub tag: String,
     /// Outbound or endpoint.
     pub kind: LineKind,
-    /// The sing-box type of the main node (`shadowsocks`, `vmess`, `vless`, `trojan`, `hysteria2`, `tuic`, `wireguard`,
+    /// The sing-box type of the main node (`shadowsocks`, `vmess`, `vless`, `trojan`, `anytls`, `hysteria2`, `tuic`, `wireguard`,
     /// `openvpn-client`).
     pub protocol: String,
     /// The outbound or endpoint object, with `type` and `tag` already set.
@@ -116,11 +116,12 @@ pub enum SwitchMode {
 }
 
 /// The protocols a line may have and where each lives.
-pub const PROTOCOLS: [(&str, LineKind); 8] = [
+pub const PROTOCOLS: [(&str, LineKind); 9] = [
     ("shadowsocks", LineKind::Outbound),
     ("vmess", LineKind::Outbound),
     ("vless", LineKind::Outbound),
     ("trojan", LineKind::Outbound),
+    ("anytls", LineKind::Outbound),
     ("hysteria2", LineKind::Outbound),
     ("tuic", LineKind::Outbound),
     ("wireguard", LineKind::Endpoint),

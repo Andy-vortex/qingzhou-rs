@@ -187,6 +187,7 @@ pub fn edit_fields<F: SecretForm>(spec: &NodeSpecG<F>) -> Vec<(EditField, String
             security_fields(&mut out, &s.security);
             transport_fields(&mut out, s.transport.as_ref());
         }
+        NodeSpecG::AnyTls(s) => tls_fields(&mut out, &s.tls, true),
         NodeSpecG::Trojan(s) => {
             tls_fields(&mut out, &s.tls, true);
             transport_fields(&mut out, s.transport.as_ref());
@@ -239,7 +240,9 @@ pub fn edit_fields<F: SecretForm>(spec: &NodeSpecG<F>) -> Vec<(EditField, String
 /// while it is still to be filled in.
 pub fn secret_slots<F: SecretForm>(spec: &NodeSpecG<F>) -> Vec<SecretSlot> {
     match spec {
-        NodeSpecG::Shadowsocks(_) | NodeSpecG::Trojan(_) => vec![SecretSlot::Password],
+        NodeSpecG::Shadowsocks(_) | NodeSpecG::Trojan(_) | NodeSpecG::AnyTls(_) => {
+            vec![SecretSlot::Password]
+        }
         NodeSpecG::ShadowTls(_) => vec![SecretSlot::Password, SecretSlot::ShadowTlsPassword],
         NodeSpecG::Vmess(_) | NodeSpecG::Vless(_) => vec![SecretSlot::Uuid],
         NodeSpecG::Hysteria2(h) => {
@@ -284,6 +287,7 @@ pub fn secret_values(spec: &NodeSpec) -> Vec<(SecretSlot, Secret)> {
         NodeSpecG::Vmess(s) => vec![(SecretSlot::Uuid, s.uuid.to_secret())],
         NodeSpecG::Vless(s) => vec![(SecretSlot::Uuid, s.uuid.to_secret())],
         NodeSpecG::Trojan(s) => vec![(SecretSlot::Password, s.password.clone())],
+        NodeSpecG::AnyTls(s) => vec![(SecretSlot::Password, s.password.clone())],
         NodeSpecG::Hysteria2(s) => {
             let mut v = vec![(SecretSlot::Password, s.password.clone())];
             if let Some(o) = &s.obfs {
@@ -435,6 +439,11 @@ pub(crate) fn to_raw(node: &Node) -> Raw {
                 Security::None => raw.security = Some("none".to_owned()),
             }
             transport_to_raw(&mut raw, s.transport.as_ref());
+        }
+        NodeSpecG::AnyTls(s) => {
+            raw.password = Some(s.password.clone());
+            raw.security = Some("tls".to_owned());
+            tls_to_raw(&mut raw, &s.tls);
         }
         NodeSpecG::Trojan(s) => {
             raw.password = Some(s.password.clone());

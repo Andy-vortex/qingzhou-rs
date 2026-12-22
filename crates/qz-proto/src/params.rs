@@ -79,7 +79,7 @@ pub enum LineParamKey {
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "snake_case")]
 pub enum SecretSlotName {
-    /// Password or key (Shadowsocks, Trojan, Hysteria2, TUIC, OpenVPN; the inner key of ShadowTLS).
+    /// Password or key (Shadowsocks, Trojan, AnyTLS, Hysteria2, TUIC, OpenVPN; the inner key of ShadowTLS).
     Password,
     /// User id (VMess, VLESS, TUIC).
     Uuid,
@@ -129,7 +129,7 @@ pub struct SecretSlotState {
 pub struct LineParams {
     /// The line.
     pub line_id: LineId,
-    /// Protocol id (`shadowsocks`, `shadowtls`, `vmess`, `vless`, `trojan`, `hysteria2`,
+    /// Protocol id (`shadowsocks`, `shadowtls`, `vmess`, `vless`, `trojan`, `anytls`, `hysteria2`,
     /// `tuic`, `wireguard`, `openvpn`).
     pub protocol: String,
     /// The parameters can be changed here. False for lines from a subscription (the next

@@ -33,6 +33,8 @@ pub enum LineKind {
     Vless,
     /// Trojan.
     Trojan,
+    /// AnyTLS.
+    Anytls,
     /// Hysteria 2.
     Hysteria2,
     /// TUIC v5.

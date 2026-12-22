@@ -1065,6 +1065,21 @@ pub struct TrojanSpec<F: SecretForm> {
     pub transport: Option<Transport>,
 }
 
+/// AnyTLS (always TLS, no other transport). Session pooling keeps the core's defaults.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(bound(
+    serialize = "F::Text: Serialize",
+    deserialize = "F::Text: Deserialize<'de>"
+))]
+pub struct AnyTlsSpec<F: SecretForm> {
+    /// Server.
+    pub server: ServerEndpoint,
+    /// Password (slot [`SecretSlot::Password`]).
+    pub password: F::Text,
+    /// TLS.
+    pub tls: TlsOptions,
+}
+
 /// Hysteria2 obfuscation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -1236,6 +1251,8 @@ pub enum NodeSpecG<F: SecretForm> {
     Vless(VlessSpec<F>),
     /// Trojan.
     Trojan(TrojanSpec<F>),
+    /// AnyTLS.
+    AnyTls(AnyTlsSpec<F>),
     /// Hysteria2.
     Hysteria2(Hysteria2Spec<F>),
     /// TUIC v5.
@@ -1264,6 +1281,8 @@ pub enum Protocol {
     Vless,
     /// Trojan.
     Trojan,
+    /// AnyTLS.
+    AnyTls,
     /// Hysteria2.
     Hysteria2,
     /// TUIC v5.
@@ -1284,6 +1303,7 @@ impl Protocol {
             Protocol::Vmess => "VMess",
             Protocol::Vless => "VLESS",
             Protocol::Trojan => "Trojan",
+            Protocol::AnyTls => "AnyTLS",
             Protocol::Hysteria2 => "Hysteria2",
             Protocol::Tuic => "TUIC",
             Protocol::WireGuard => "WireGuard",
@@ -1299,6 +1319,7 @@ impl Protocol {
             Protocol::Vmess => "vmess",
             Protocol::Vless => "vless",
             Protocol::Trojan => "trojan",
+            Protocol::AnyTls => "anytls",
             Protocol::Hysteria2 => "hysteria2",
             Protocol::Tuic => "tuic",
             Protocol::WireGuard => "wireguard",
@@ -1316,6 +1337,7 @@ impl<F: SecretForm> NodeSpecG<F> {
             NodeSpecG::Vmess(_) => Protocol::Vmess,
             NodeSpecG::Vless(_) => Protocol::Vless,
             NodeSpecG::Trojan(_) => Protocol::Trojan,
+            NodeSpecG::AnyTls(_) => Protocol::AnyTls,
             NodeSpecG::Hysteria2(_) => Protocol::Hysteria2,
             NodeSpecG::Tuic(_) => Protocol::Tuic,
             NodeSpecG::WireGuard(_) => Protocol::WireGuard,
@@ -1331,6 +1353,7 @@ impl<F: SecretForm> NodeSpecG<F> {
             NodeSpecG::Vmess(s) => &s.server,
             NodeSpecG::Vless(s) => &s.server,
             NodeSpecG::Trojan(s) => &s.server,
+            NodeSpecG::AnyTls(s) => &s.server,
             NodeSpecG::Hysteria2(s) => &s.server,
             NodeSpecG::Tuic(s) => &s.server,
             NodeSpecG::WireGuard(s) => &s.server,
@@ -1351,6 +1374,7 @@ impl<F: SecretForm> NodeSpecG<F> {
                 _ => None,
             },
             NodeSpecG::Trojan(s) => Some(&s.tls),
+            NodeSpecG::AnyTls(s) => Some(&s.tls),
             NodeSpecG::Hysteria2(s) => Some(&s.tls),
             NodeSpecG::Tuic(s) => Some(&s.tls),
             _ => None,
@@ -1592,6 +1616,7 @@ impl<F: SecretForm> NodeSpecG<F> {
                 }
                 Ok(())
             }
+            NodeSpecG::AnyTls(a) => check_tls(&a.tls, true),
             NodeSpecG::Trojan(t) => {
                 check_tls(&t.tls, true)?;
                 if let Some(tr) = &t.transport {
@@ -1667,6 +1692,7 @@ impl NodeSpec {
             NodeSpecG::Vmess(v) => vec![&v.uuid.0[..]],
             NodeSpecG::Vless(v) => vec![&v.uuid.0[..]],
             NodeSpecG::Trojan(t) => vec![t.password.expose().as_bytes()],
+            NodeSpecG::AnyTls(a) => vec![a.password.expose().as_bytes()],
             NodeSpecG::Hysteria2(h) => {
                 let mut out = vec![h.password.expose().as_bytes()];
                 out.push(
@@ -1922,6 +1948,11 @@ fn map_spec<A: SecretForm, B: SecretForm, M: SecretMap<A, B>>(
             flow: s.flow,
             security: s.security.clone(),
             transport: s.transport.clone(),
+        }),
+        NodeSpecG::AnyTls(s) => NodeSpecG::AnyTls(AnyTlsSpec {
+            server: s.server.clone(),
+            password: m.text(SecretSlot::Password, &s.password)?,
+            tls: s.tls.clone(),
         }),
         NodeSpecG::Trojan(s) => NodeSpecG::Trojan(TrojanSpec {
             server: s.server.clone(),

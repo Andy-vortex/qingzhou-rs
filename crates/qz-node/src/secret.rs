@@ -119,7 +119,7 @@ pub enum SecretError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SecretSlot {
-    /// Protocol password (Shadowsocks, Trojan, Hysteria2, TUIC; the inner Shadowsocks key of a
+    /// Protocol password (Shadowsocks, Trojan, AnyTLS, Hysteria2, TUIC; the inner Shadowsocks key of a
     /// ShadowTLS node).
     Password,
     /// User id of VMess, VLESS and TUIC. Treated as a credential.

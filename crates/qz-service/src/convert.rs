@@ -298,6 +298,7 @@ pub(crate) fn line_kind(p: Protocol) -> LineKind {
         Protocol::Vmess => LineKind::Vmess,
         Protocol::Vless => LineKind::Vless,
         Protocol::Trojan => LineKind::Trojan,
+        Protocol::AnyTls => LineKind::Anytls,
         Protocol::Hysteria2 => LineKind::Hysteria2,
         Protocol::Tuic => LineKind::Tuic,
         Protocol::WireGuard => LineKind::Wireguard,

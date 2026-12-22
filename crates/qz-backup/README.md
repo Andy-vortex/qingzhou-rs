@@ -289,6 +289,6 @@ const content = JSON.parse(Buffer.concat([d.update(body.subarray(0, body.length 
 
 - `tests/envelope.rs`：不加密与加密的往返、口令错、密文任一字节被改、外层每个参数被改、截断、超限、版本不认识、各部分缺省、不认识的字段、BOM、固定的加密样例（`tests/data/sample-encrypted.json`，口令见 `tests/common/mod.rs`，由 Node 脚本生成，守住格式不被无意改动）。
 - `tests/content.rs`：每类非法值的字段路径与中文句子。
-- `tests/lines.rs`：每种协议（Shadowsocks、ShadowTLS、VMess、VLESS、Trojan、Hysteria2、TUIC、WireGuard、OpenVPN 及其各种变体）写出再读回得到同一条线路，直接读回和经加密文件读回都核对；首尾带空格、带一层或两层引号、带全角引号或全角空格的密钥恢复时逐字节保留，同样的文字普通导入仍规整；固定格式的密钥带一对引号或首尾空白时读成标准写法，带两层引号、内容不对或首尾带换行、制表符的整条拒绝并在 `detail` 里写明原因。
+- `tests/lines.rs`：每种协议（Shadowsocks、ShadowTLS、VMess、VLESS、Trojan、Hysteria2、TUIC、AnyTLS、WireGuard、OpenVPN 及其各种变体）写出再读回得到同一条线路，直接读回和经加密文件读回都核对；首尾带空格、带一层或两层引号、带全角引号或全角空格的密钥恢复时逐字节保留，同样的文字普通导入仍规整；固定格式的密钥带一对引号或首尾空白时读成标准写法，带两层引号、内容不对或首尾带换行、制表符的整条拒绝并在 `detail` 里写明原因。
 - `tests/store.rs`（Windows）：真实存储里的一份线路库备份后恢复到空存储，逐字段相同；存储里首尾带空格、带一层或两层引号、带全角引号或全角空格的密钥，导出（不加密和加密各一次）后恢复到空存储或恢复回原存储，读回逐字节相同，导出也不报"读回有差异"；恢复到已有数据的存储时按上面的规则并入（重复线路保留编号和分流指向、同地址订阅不重复加、多余线路不动、分流整体替换并算出消失几条、预览的每一项和中文句子）；超过线路上限时整份拒绝；缺密钥、读不回来、读回有差异的线路如实报告。
 - `tests/node_interop.rs`：本机有 `node` 时，核对 Node 脚本写的不加密备份轻舟能读、Node 能解开固定样例、双方互相解开对方加密的备份；没有 `node` 时跳过并在输出里说明。

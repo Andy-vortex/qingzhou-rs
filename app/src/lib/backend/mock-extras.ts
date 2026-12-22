@@ -9,6 +9,7 @@ const KEYS: Record<string, { keys: LineParamKey[]; secrets: SecretSlotName[] }> 
   shadowsocks: { keys: ['server', 'port', 'method'], secrets: ['password'] },
   shadowtls: { keys: ['server', 'port', 'method', 'handshake_server', 'fingerprint'], secrets: ['password', 'shadowtls_password'] },
   trojan: { keys: ['server', 'port', 'server_name', 'alpn', 'fingerprint', 'cert_check', 'cert_pins', 'path', 'host_header'], secrets: ['password'] },
+  anytls: { keys: ['server', 'port', 'server_name', 'alpn', 'fingerprint', 'cert_check', 'cert_pins'], secrets: ['password'] },
   vless: { keys: ['server', 'port', 'server_name', 'fingerprint', 'reality_public_key', 'reality_short_id', 'service_name'], secrets: ['uuid'] },
   vmess: { keys: ['server', 'port', 'server_name', 'cert_check', 'path', 'host_header'], secrets: ['uuid'] },
   hysteria2: { keys: ['server', 'port', 'server_name', 'cert_check', 'port_hopping', 'hop_interval', 'obfs'], secrets: ['password', 'obfs_password'] },

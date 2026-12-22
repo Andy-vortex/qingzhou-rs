@@ -253,6 +253,12 @@ pub fn body_from_node(node: &Node) -> LineBody {
             }
             obj(e)
         }
+        NodeSpec::AnyTls(a) => {
+            let mut e = head("anytls", tag, &a.server);
+            e.push(("password", s(a.password.expose())));
+            e.push(("tls", tls_json(&a.tls)));
+            obj(e)
+        }
         NodeSpec::Hysteria2(h) => {
             // `server_port` is always written: with port hopping the model keeps it apart from
             // the ranges, and the importer reads both.

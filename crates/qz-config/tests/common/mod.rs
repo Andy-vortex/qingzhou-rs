@@ -621,6 +621,12 @@ pub fn samples() -> Vec<Sample> {
             None,
         ),
         sample(
+            "anytls",
+            "exit-anytls",
+            "anytls://fake-password-0123456789@203.0.113.35:8443/?sni=any.example.com&fp=chrome#any".to_owned(),
+            Some("203.0.113.35"),
+        ),
+        sample(
             "openvpn-certificate-login-tls-crypt",
             "exit-ovpn",
             qz_node::samples::openvpn_profile(&[], OVPN_LOGIN),

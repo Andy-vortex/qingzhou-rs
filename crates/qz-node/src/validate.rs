@@ -198,7 +198,7 @@ fn utls(c: &Ck<'_>) -> R {
     c.check("fingerprint", fingerprint_ok)
 }
 
-/// TLS object of vmess / vless / trojan / hysteria2 / tuic.
+/// TLS object of vmess / vless / trojan / anytls / hysteria2 / tuic.
 fn tls(c: &Ck<'_>, allow_utls: bool, allow_reality: bool) -> R {
     c.is_true("enabled")?;
     if c.get("reality").is_some() {
@@ -469,6 +469,15 @@ pub fn validate_outbound(value: &Value) -> R {
                 transport(&c.child("transport")?)?;
             }
             Ok(())
+        }
+        "anytls" => {
+            c.keys(
+                &["type", "tag", "server", "server_port", "password", "tls"],
+                &[],
+            )?;
+            server(&c)?;
+            c.check("password", secret_ok)?;
+            tls(&c.child("tls")?, true, false)
         }
         "hysteria2" => {
             if c.get("server_ports").is_some() {

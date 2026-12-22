@@ -511,6 +511,12 @@ pub fn generate(
             }
             outbounds.push(obj(e));
         }
+        NodeSpec::AnyTls(a) => {
+            let mut e = head("anytls", tag_s, &t, a.server.port.get());
+            e.push(("password", s(a.password.expose())));
+            e.push(("tls", tls_json(&a.tls, &a.server, &[])));
+            outbounds.push(obj(e));
+        }
         NodeSpec::Hysteria2(h) => outbounds.push(hysteria2(h, tag_s, &t)),
         NodeSpec::Tuic(u) => {
             let mut e = head("tuic", tag_s, &t, u.server.port.get());

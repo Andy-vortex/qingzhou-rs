@@ -116,7 +116,7 @@ const MANY: usize = 64;
 
 const UTLS: &[Field] = &[req("enabled", Kind::Bool), req("fingerprint", Kind::Str)];
 
-/// Client TLS of VMess, VLESS and Trojan: name, ALPN, one way of checking the certificate (system CAs when none is
+/// Client TLS of VMess, VLESS, Trojan and AnyTLS: name, ALPN, one way of checking the certificate (system CAs when none is
 /// written, a pinned key, an inline certificate, or `insecure` for a line the user confirmed), and a uTLS fingerprint.
 const TLS: &[Field] = &[
     req("enabled", Kind::Bool),
@@ -239,6 +239,15 @@ const TROJAN: &[Field] = &[
     req("password", Kind::Str),
     req("tls", Kind::Obj(TLS)),
     opt("transport", Kind::Transport),
+];
+
+const ANYTLS: &[Field] = &[
+    req("type", Kind::Str),
+    req("tag", Kind::Str),
+    req("server", Kind::Str),
+    req("server_port", Kind::Port),
+    req("password", Kind::Str),
+    req("tls", Kind::Obj(TLS)),
 ];
 
 const OBFS: &[Field] = &[req("type", Kind::Str), req("password", Kind::Str)];
@@ -388,6 +397,7 @@ pub(crate) fn check_node(
         (Role::Main { paired: false }, "vmess") => (VMESS, "vmess"),
         (Role::Main { paired: false }, "vless") => (VLESS, "vless"),
         (Role::Main { paired: false }, "trojan") => (TROJAN, "trojan"),
+        (Role::Main { paired: false }, "anytls") => (ANYTLS, "anytls"),
         (Role::Main { paired: false }, "hysteria2") => (HYSTERIA2, "hysteria2"),
         (Role::Main { paired: false }, "tuic") => (TUIC, "tuic"),
         (Role::Main { paired: false }, "wireguard") => (WIREGUARD, "wireguard"),
@@ -432,6 +442,7 @@ pub(crate) fn check_node(
         "vmess" => p.vmess(obj, allow_insecure),
         "vless" => p.vless(obj, allow_insecure),
         "trojan" => p.tls(obj, "Trojan", true, allow_insecure),
+        "anytls" => p.tls(obj, "AnyTLS", true, allow_insecure),
         "hysteria2" => p.hysteria2(obj, allow_insecure),
         "tuic" => p.tuic(obj, allow_insecure),
         "wireguard" => p.wireguard(obj),

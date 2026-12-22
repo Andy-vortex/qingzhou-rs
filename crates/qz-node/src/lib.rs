@@ -29,6 +29,7 @@
 //! | `vmess` (outbounds) | `type tag server server_port uuid security tls? transport?` | `uuid`: lower-case hyphenated; `security`: `auto` `aes-128-gcm` `chacha20-poly1305` `none` (`none` only with `tls`) |
 //! | `vless` (outbounds) | `type tag server server_port uuid tls flow? transport?` | `flow` = `xtls-rprx-vision` (then no `transport`); `tls` may be REALITY |
 //! | `trojan` (outbounds) | `type tag server server_port password tls transport?` | |
+//! | `anytls` (outbounds) | `type tag server server_port password tls` | |
 //! | `hysteria2` (outbounds) | `type tag server server_port password tls obfs?` or `type tag server server_ports password tls hop_interval? obfs?` | `server_ports`: 1–16 of `"a:b"` (1 ≤ a ≤ b); `hop_interval`: `"5s"`–`"3600s"`; `obfs` = `{type: salamander\|gecko, password}`; `tls` has no `utls`; `alpn` defaults to `["h3"]` |
 //! | `tuic` (outbounds) | `type tag server server_port uuid password congestion_control udp_relay_mode tls` | `congestion_control`: `cubic` `new_reno` `bbr`; `udp_relay_mode`: `native` `quic`; `tls` has no `utls` |
 //! | `wireguard` (endpoints) | `type tag system mtu address private_key peers` | `system` = false; `mtu` 1280–1500; `address`: 1–8 prefixes; keys: 32-byte standard base64; `peers` = exactly one `{address port public_key allowed_ips persistent_keepalive_interval pre_shared_key? reserved?}`; `allowed_ips` ⊆ `["0.0.0.0/0", "::/0"]` (by address family); keepalive 0–600; `reserved`: 3 integers 0–255 |
@@ -88,13 +89,13 @@ pub use import::{
     import_text, import_text_keeping_secrets, secret_slots, secret_values,
 };
 pub use model::{
-    Alpn, CertVerify, DedupKey, DisplayName, Fingerprint, Full, HeaderName, HttpPath, Hy2Obfs,
-    Hysteria2Spec, IpPrefix, MergeError, ModelError, Node, NodeDraft, NodeG, NodeId, NodeProfile,
-    NodeSource, NodeSpec, NodeSpecG, ObfsKind, Origin, PemCertificate, Port, PortHopping,
-    PortRange, Protocol, RealityOptions, RealityPublicKey, SecretForm, Security, ServerEndpoint,
-    ServiceName, ShadowTlsSpec, ShadowsocksSpec, ShortId, SourceFormat, SpecError, SpkiPin,
-    SsMethod, Stored, SubscriptionId, TlsOptions, Transport, TrojanSpec, TuicCongestion, TuicSpec,
-    TuicUdpRelay, UserId, VlessFlow, VlessSpec, VmessSecurity, VmessSpec, WgPublicKey,
+    Alpn, AnyTlsSpec, CertVerify, DedupKey, DisplayName, Fingerprint, Full, HeaderName, HttpPath,
+    Hy2Obfs, Hysteria2Spec, IpPrefix, MergeError, ModelError, Node, NodeDraft, NodeG, NodeId,
+    NodeProfile, NodeSource, NodeSpec, NodeSpecG, ObfsKind, Origin, PemCertificate, Port,
+    PortHopping, PortRange, Protocol, RealityOptions, RealityPublicKey, SecretForm, Security,
+    ServerEndpoint, ServiceName, ShadowTlsSpec, ShadowsocksSpec, ShortId, SourceFormat, SpecError,
+    SpkiPin, SsMethod, Stored, SubscriptionId, TlsOptions, Transport, TrojanSpec, TuicCongestion,
+    TuicSpec, TuicUdpRelay, UserId, VlessFlow, VlessSpec, VmessSecurity, VmessSpec, WgPublicKey,
     WireGuardSpec, WsEarlyData,
 };
 pub use notice::{Notice, NoticeCode};

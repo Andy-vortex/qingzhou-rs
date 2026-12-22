@@ -11,6 +11,7 @@ import { MAX_PREVIEW_ENTRIES } from '@proto';
 const SCHEMES: Record<string, LineKind> = {
   ss: 'shadowsocks',
   trojan: 'trojan',
+  anytls: 'anytls',
   vless: 'vless',
   vmess: 'vmess',
   hysteria2: 'hysteria2',
@@ -21,7 +22,7 @@ const SCHEMES: Record<string, LineKind> = {
   shadowtls: 'shadowtls',
 };
 
-const UNSUPPORTED = new Set(['ssr', 'naive+https', 'naive+quic', 'socks', 'socks5', 'http', 'https', 'hysteria', 'snell', 'anytls']);
+const UNSUPPORTED = new Set(['ssr', 'naive+https', 'naive+quic', 'socks', 'socks5', 'http', 'https', 'hysteria', 'snell']);
 
 /**
  * The service's own sentences for rejections (crates/qz-node/src: links.rs, address.rs,

@@ -150,6 +150,16 @@ fn sources() -> Vec<(&'static str, String)> {
             format!("trojan://{PASSWORD}@203.0.113.40:443?allowInsecure=1#trojan-insecure"),
         ),
         (
+            "anytls-link",
+            format!("anytls://{PASSWORD}@203.0.113.45:8443/?sni=any.example.com&fp=chrome#anytls"),
+        ),
+        (
+            "anytls-clash-insecure",
+            format!(
+                "proxies:\n  - name: any\n    type: anytls\n    server: 203.0.113.46\n    port: 443\n    password: {PASSWORD}\n    client-fingerprint: firefox\n    udp: true\n    idle-session-timeout: 30\n    alpn: [h2, http/1.1]\n    skip-cert-verify: true\n"
+            ),
+        ),
+        (
             "hysteria2-salamander",
             format!(
                 "hysteria2://{PASSWORD}@203.0.113.5:443/?sni=hy.example.com&obfs=salamander&obfs-password=fake-obfs-password#hy2"
@@ -328,6 +338,7 @@ mod tests {
             "vmess",
             "vless",
             "trojan",
+            "anytls",
             "hysteria2",
             "tuic",
             "wireguard",

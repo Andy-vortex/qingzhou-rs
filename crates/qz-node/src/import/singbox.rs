@@ -192,6 +192,7 @@ fn outbounds(items: &[(&Map<String, Value>, bool)], ctx: &Ctx<'_>, sink: &mut Si
             "vmess" => generic(m, Protocol::Vmess, excerpt, ctx),
             "vless" => generic(m, Protocol::Vless, excerpt, ctx),
             "trojan" => generic(m, Protocol::Trojan, excerpt, ctx),
+            "anytls" => generic(m, Protocol::AnyTls, excerpt, ctx),
             "hysteria2" => generic(m, Protocol::Hysteria2, excerpt, ctx),
             "tuic" => generic(m, Protocol::Tuic, excerpt, ctx),
             "wireguard" => wireguard(m, *is_endpoint, excerpt, ctx),
@@ -477,6 +478,23 @@ fn generic(
                 ));
             }
             read_transport(&obj, &mut raw)?;
+        }
+        Protocol::AnyTls => {
+            raw.password = read_secret(&obj, "password", "密码", &excerpt)?;
+            read_tls(&obj, &mut raw, false)?;
+            if raw.security.as_deref() == Some("none") {
+                return Err(failure(
+                    FailureKind::UnsupportedFeature,
+                    "AnyTLS 出站要开启 TLS。",
+                    &excerpt,
+                ));
+            }
+            // How long idle sessions are kept for reuse: the core's own defaults are used.
+            obj.ignore(&[
+                "idle_session_check_interval",
+                "idle_session_timeout",
+                "min_idle_session",
+            ]);
         }
         Protocol::Hysteria2 => {
             if obj.has("realm") {

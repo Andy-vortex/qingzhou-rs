@@ -71,7 +71,7 @@
 | `LineList.groups` | `LineList.subscriptions` | 改形状：只列订阅；手动导入的线路（`source.type == "manual"`）由前端归成"手动"组 |
 | — | `LineList.revision` `LineList.selected` | 新增 |
 | `Line.id` `name` `pinned` `transport` | 同名 | `transport` 为短小写标签，如 `reality` `ws` `grpc` |
-| `Line.protocol` | `kind` | 改名；取值删除 `anytls`（导入模块不支持），新增 `shadowtls` |
+| `Line.protocol` | `kind` | 改名；新增 `shadowtls` |
 | `Line.groupId` | `source` | 改形状：`{ type: "manual" }` 或 `{ type: "subscription", subscription_id }` |
 | `Line.insecure` | `insecure_tls` | 改名 |
 | `Line.checkMode`（`learn`/`fixed_ip`/`dynamic_dns`/`none`） | `verification.mode.type`（`learn`/`fixed`/`follow_domain`） | 改名改值：`fixed_ip` → `fixed`（带 `exits`），`dynamic_dns` → `follow_domain`（带 `domain`），**删除 `none`**（核对总要做；`presentChecks` 里 `checkMode === 'none'` 的分支删除） |

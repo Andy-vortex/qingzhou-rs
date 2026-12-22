@@ -96,13 +96,15 @@ describe('mock recognizer', () => {
         'vmess://' + btoa(JSON.stringify({ ps: 'VM', add: '203.0.113.2', port: 443 })),
         'tuic://u:p@203.0.113.3:443#T',
         'anytls://p@203.0.113.4:443#Any',
+        'snell://p@203.0.113.5:443#Sn',
       ].join('\n'),
     );
     expect(r.entries.map((e) => [e.index, e.name, e.kind, e.rejection?.reason ?? null])).toEqual([
       [0, 'A', 'shadowsocks', null],
       [1, 'VM', 'vmess', null],
       [2, 'T', 'tuic', null],
-      [3, 'Any', null, 'unsupported_protocol'],
+      [3, 'Any', 'anytls', null],
+      [4, 'Sn', null, 'unsupported_protocol'],
     ]);
   });
 
