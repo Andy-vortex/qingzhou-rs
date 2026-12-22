@@ -1,0 +1,113 @@
+# Tests, builds and installs Qingzhou on a real Windows machine.
+#
+# The installer built here is a development snapshot, which packaging/README.md does not allow to be handed out.
+# So the artifact holds only Qingzhou's own programs and the generated installer script, never sing-box or the
+# rule files.
+name: windows
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Download the pinned third-party files
+        run: ./.github/fetch-third-party.ps1 -OutDir "$env:RUNNER_TEMP\third-party"
+      - name: Interface checks
+        working-directory: app
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci
+          npm run check
+          npm run lint
+          npm test
+          npm run build
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        env:
+          AWS_LC_SYS_PREBUILT_NASM: '1'
+      - name: Tests
+        env:
+          AWS_LC_SYS_PREBUILT_NASM: '1'
+        run: |
+          $dir = "$env:RUNNER_TEMP\third-party"
+          $core = (Get-ChildItem "$dir\core" -Recurse -Filter sing-box.exe).FullName
+          $env:QZ_SING_BOX = $core
+          $env:QZ_TEST_SINGBOX = $core
+          $env:QZ_RULES_DIR = "$dir\rules"
+          cargo test --workspace --locked --no-fail-fast
+          exit $LASTEXITCODE
+
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Download the pinned third-party files
+        run: ./.github/fetch-third-party.ps1 -OutDir "$env:RUNNER_TEMP\third-party"
+      - name: Install the packaging tools
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo install tauri-cli --version "~2.13" --locked
+          cargo install cargo-about --version "~0.9" --locked --features cli
+      - name: Build the installer
+        shell: powershell
+        run: |
+          $dir = "$env:RUNNER_TEMP\third-party"
+          $archive = (Get-ChildItem $dir -Filter 'sing-box-*-windows-amd64.zip').FullName
+          .\packaging\build.ps1 -SingBoxArchive $archive -RulesDir "$dir\rules" -GplText "$dir\gpl-3.0.txt" `
+            -DevSnapshot -NpmCi -AllowPrebuiltNasm
+      - name: Install, check and uninstall
+        shell: powershell
+        run: .\.github\check-installer.ps1 -OutDir packaging\out\check
+      - name: Collect Qingzhou's own files
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          $release = 'target\x86_64-pc-windows-msvc\release'
+          $own = New-Item -ItemType Directory -Force packaging\out\own
+          Copy-Item "$release\Qingzhou.exe", packaging\out\stage\bin\QingzhouService*.exe, `
+            packaging\out\stage\licenses\THIRD-PARTY-NOTICES.txt $own
+          Copy-Item packaging\out\check $own -Recurse -ErrorAction SilentlyContinue
+          Copy-Item "$release\nsis" $own -Recurse
+          Get-ChildItem "$own\nsis" -Recurse -Filter '*-setup.exe' | Remove-Item
+          Get-ChildItem "$own\nsis" -Recurse -Filter 'nsis-output.exe' | Remove-Item
+          Get-ChildItem $own -Recurse -File | ForEach-Object { "$($_.Length)`t$($_.FullName)" }
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: qingzhou-own-files
+          path: packaging/out/own
+          retention-days: 7
