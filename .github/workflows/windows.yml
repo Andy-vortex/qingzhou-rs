@@ -5,7 +5,7 @@
 # the rule files.
 #
 # For main it is the release build. Its artifact is what goes on the Releases page, next to the sing-box source
-# package; publishing it stays a separate, manual step.
+# package; publishing it stays a separate, manual step (release.yml).
 name: windows
 
 on:

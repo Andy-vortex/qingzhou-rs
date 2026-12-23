@@ -1,0 +1,54 @@
+# Publishes the release build of the current main branch. Runs only when somebody starts it by hand
+# (Actions -> release -> Run workflow).
+#
+# It builds nothing: it takes the installer that the "windows" workflow built and checked for this exact commit,
+# adds the matching sing-box source package, checks both against SHA256SUMS.txt and makes the release from
+# docs/releases/<version>.md. A version that has a tag already is refused.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: release
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # Where the source package of the bundled sing-box version was first published.
+      SOURCE_RELEASE: v0.1.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Publish
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version app/src-tauri/tauri.conf.json)
+          notes="docs/releases/$version.md"
+          test -f "$notes" || { echo "::error::$notes is missing"; exit 1; }
+          if gh api "repos/$GH_REPO/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "::error::v$version is published already"; exit 1
+          fi
+          run=$(gh run list --workflow windows.yml --branch main --event push --commit "$GITHUB_SHA" \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          test -n "$run" || { echo "::error::no successful release build of $GITHUB_SHA yet"; exit 1; }
+          mkdir dist
+          gh run download "$run" --name qingzhou-release --dir dist
+          source=$(grep -oE 'sing-box-[0-9.]+-src-vendored\.tar\.gz' dist/SHA256SUMS.txt)
+          gh release download "$SOURCE_RELEASE" --pattern "$source" --dir dist
+          setup="Qingzhou_${version}_x64-setup.exe"
+          (cd dist && test -f "$setup" && grep -q "  $setup\$" SHA256SUMS.txt && sha256sum --check --strict SHA256SUMS.txt)
+          # As a draft first, so that nobody sees a release with files missing.
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "Qingzhou $version" \
+            --notes-file "$notes" "dist/$setup" "dist/$source" dist/SHA256SUMS.txt
+          gh release edit "v$version" --draft=false --latest
