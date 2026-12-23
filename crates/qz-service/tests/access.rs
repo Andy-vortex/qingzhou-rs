@@ -595,15 +595,17 @@ async fn a_guest_cannot_read_a_diagnostics_package_even_with_its_id() {
 async fn only_full_access_learns_which_process_the_other_core_is() {
     let h = Harness::start().await;
     let (mut m, mut g, _) = manager_and_guest(&h).await;
+    // Longer than a process number usually is: "4321" also turns up in the package's timestamps now and then.
+    let pid = 4_294_967_292;
     let path = r"D:\Example Tools\other\sing-box.exe";
-    *h.world.foreign_process.lock().unwrap() = Some((4321, Some(path.to_owned())));
+    *h.world.foreign_process.lock().unwrap() = Some((pid, Some(path.to_owned())));
     h.world.foreign.store(true, Ordering::SeqCst);
     let s = m
         .wait_status("the other core", |s| s.foreign_core_process.is_some())
         .await;
     assert!(s.foreign_core);
     let p = s.foreign_core_process.unwrap();
-    assert_eq!(p.pid, 4321);
+    assert_eq!(p.pid, pid);
     assert_eq!(p.path.as_deref(), Some(path));
     // The guest's snapshots never carry it, asked for or pushed.
     let gs = g.status().await;
@@ -631,13 +633,13 @@ async fn only_full_access_learns_which_process_the_other_core_is() {
     );
     assert!(!everything.contains("foreign_core_process"));
     assert!(!everything.contains("Example Tools"));
-    assert!(!everything.contains("4321"));
+    assert!(!everything.contains(&pid.to_string()));
     // The other core ends: gone at the next check.
     h.world.foreign.store(false, Ordering::SeqCst);
     let s = m.wait_status("no other core", |s| !s.foreign_core).await;
     assert!(s.foreign_core_process.is_none());
     let seen = g.seen.join("\n");
-    assert!(!seen.contains("Example Tools") && !seen.contains("4321"));
+    assert!(!seen.contains("Example Tools") && !seen.contains(&pid.to_string()));
     h.stop().await;
 }
 
