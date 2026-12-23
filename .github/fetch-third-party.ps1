@@ -32,7 +32,10 @@ New-Item -ItemType Directory -Force -Path $OutDir, "$OutDir\rules" | Out-Null
 $archive = Join-Path $OutDir $sb.Archive
 Get-Pinned "$($sb.Repository)/releases/download/$($sb.Tag)/$($sb.Archive)" $archive $sb.ArchiveSha256
 Expand-Archive -LiteralPath $archive -DestinationPath "$OutDir\core"
-Get-Pinned 'https://www.gnu.org/licenses/gpl-3.0.txt' "$OutDir\$($lock.GplText.File)" $lock.GplText.Sha256
+# Kept in the repository, so that a build does not depend on www.gnu.org being up.
+$gpl = Join-Path $PSScriptRoot "..\packaging\third-party\$($lock.GplText.File)"
+if ((Get-FileHash -LiteralPath $gpl -Algorithm SHA256).Hash -ne $lock.GplText.Sha256) { throw 'gpl-3.0.txt does not match the lock file' }
+Copy-Item -LiteralPath $gpl -Destination $OutDir
 foreach ($r in $lock.Rules) {
     $repo = $r.Repository -replace '^https://github\.com/', 'https://raw.githubusercontent.com/'
     Get-Pinned "$repo/$($r.Commit)/$($r.File)" "$OutDir\rules\$($r.File)" $r.Sha256
