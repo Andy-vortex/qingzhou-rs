@@ -634,7 +634,15 @@ mod tests {
         assert_eq!(tail.len(), 2);
         assert_eq!(tail[0].chars().count(), 64);
         assert_eq!(tail[1], "+0800 2026-10-06 00:40:15 WARN embedded break");
-        assert!(changed.load(Ordering::SeqCst) >= 1);
+        // The writer calls the hook just after it reports the lines as written.
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while changed.load(Ordering::SeqCst) == 0 {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the hook was not called"
+            );
+            std::thread::sleep(Duration::from_millis(1));
+        }
         log.clear_tail();
         assert!(log.tail().is_empty());
         log.clear_display();

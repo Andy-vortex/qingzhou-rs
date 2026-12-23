@@ -18,7 +18,8 @@ packaging/
 │  └─ THIRD-PARTY-NOTICES.header.txt  声明文件的模板
 ├─ third-party/
 │  ├─ SING-BOX-NOTICE.template.txt sing-box 说明（版本、许可证、源码获取途径）的模板
-│  └─ RULES-NOTICE.template.txt    规则文件说明的模板
+│  ├─ RULES-NOTICE.template.txt    规则文件说明的模板
+│  └─ gpl-3.0.txt                  GPL 第 3 版全文，原样，可作 -GplText 传入（LF 换行，校验值在清单里）
 └─ out/                            构建时生成（已在 .gitignore 里）
 ```
 

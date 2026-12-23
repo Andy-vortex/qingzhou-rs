@@ -576,8 +576,11 @@ async fn unreadable_backups_and_wrong_moments_are_refused() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn connecting_while_a_restore_is_written_is_answered_busy() {
-    let slow = Arc::new(AtomicBool::new(false));
-    let s = slow.clone();
+    // While `hold` is set, the restore stops at its first step and says so in `writing`.
+    let hold = Arc::new(AtomicBool::new(false));
+    let h = hold.clone();
+    let writing = Arc::new(AtomicBool::new(false));
+    let w = writing.clone();
     let a = Harness::start().await;
     let mut ca = a.client().await;
     ca.import_text(&format!("{}\n{}", link_one(), link_two()))
@@ -587,25 +590,34 @@ async fn connecting_while_a_restore_is_written_is_answered_busy() {
 
     let b = Harness::start_with(move |cfg| {
         cfg.restore_fault = Some(qz_service::RestoreFault(Arc::new(move |_step: &str| {
-            if s.load(Ordering::SeqCst) {
-                std::thread::sleep(Duration::from_millis(300));
-            }
+            // Not a plain sleep: that would also stop whatever else this worker thread has queued.
+            tokio::task::block_in_place(|| {
+                let deadline = Instant::now() + Duration::from_secs(20);
+                while h.load(Ordering::SeqCst) && Instant::now() < deadline {
+                    w.store(true, Ordering::SeqCst);
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+            });
             false
         })));
     })
     .await;
     let mut cb = b.client().await;
+    let mut other = b.client().await;
     let (id, _) = ready(preview(&mut cb, &file, None).await.unwrap());
-    slow.store(true, Ordering::SeqCst);
+    hold.store(true, Ordering::SeqCst);
     let restoring = tokio::spawn(async move {
         let r = confirm(&mut cb, id).await;
         (cb, r)
     });
-    tokio::time::sleep(Duration::from_millis(400)).await;
-    let mut other = b.client().await;
-    let started = Instant::now();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !writing.load(Ordering::SeqCst) {
+        assert!(Instant::now() < deadline, "the restore did not start");
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
     let e = other.request(Request::Connect).await.unwrap_err();
-    assert!(started.elapsed() < Duration::from_millis(250));
+    // Answered while the restore was still held, not after it.
+    hold.store(false, Ordering::SeqCst);
     assert_eq!(e.code, ErrorCode::Busy);
     assert_eq!(e.message, "正在恢复备份，请稍候再连接。");
     let (_cb, r) = restoring.await.unwrap();
