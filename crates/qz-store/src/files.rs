@@ -1,10 +1,14 @@
 //! On-disk formats.
 //!
 //! Every file starts with (plain JSON) or contains (sealed files: inside the encrypted payload)
-//! a `format` number. A reader accepts exactly its own format, treats a larger number as
+//! a `format` number. A reader accepts the formats it knows, treats a larger number as
 //! "written by a newer version" (not loaded, never overwritten) and anything else as damage.
 //! Schema changes that an older reader would misread or drop must increase the number; only
 //! the preferences keep unknown fields (see [`crate::Preferences`]).
+//!
+//! `lines.json` and `secrets.bin` have two formats. Format 2 is format 1 plus what version 0.1.0
+//! cannot read (AnyTLS and OpenVPN lines, OpenVPN keys). It is written only while such content
+//! is there, so that everyone else can still go back to 0.1.0.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -12,7 +16,9 @@ use std::io::Write;
 
 use qz_engine::time::Timestamp;
 use qz_engine::verify::LineMemory;
-use qz_node::{DisplayName, NodeId, NodeProfile, Secret, SecretBag, SecretSlot, SubscriptionId};
+use qz_node::{
+    DisplayName, NodeId, NodeProfile, Protocol, Secret, SecretBag, SecretSlot, SubscriptionId,
+};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -20,10 +26,12 @@ use zeroize::Zeroizing;
 use crate::error::{FileKind, StoreError};
 use crate::model::{ExitCheckSetting, Preferences, Routing, SubscriptionFailure, SubscriptionUrl};
 
-/// Format of `lines.json`.
-pub const LINES_FORMAT: u32 = 1;
-/// Format of the plaintext inside `secrets.bin`.
-pub const SECRETS_FORMAT: u32 = 1;
+/// Newest format of `lines.json`.
+pub const LINES_FORMAT: u32 = 2;
+/// Newest format of the plaintext inside `secrets.bin`.
+pub const SECRETS_FORMAT: u32 = 2;
+/// Format of `lines.json` and `secrets.bin` without anything that version 0.1.0 cannot read.
+const FIRST_FORMAT: u32 = 1;
 /// Format of `prefs.json`.
 pub const PREFS_FORMAT: u32 = 1;
 /// Format of `memory.json`.
@@ -64,7 +72,7 @@ const PLACEHOLDER_PREFIX: &str = "invalid-id-";
 /// ids first and references to them dropped, so only those lines become unusable.
 pub(crate) fn decode_lines(bytes: &[u8]) -> (Decoded<LinesState>, IdRepairs) {
     let mut repairs = IdRepairs::default();
-    let mut value: serde_json::Value = match decode(bytes, LINES_FORMAT) {
+    let mut value: serde_json::Value = match decode_since(bytes, FIRST_FORMAT, LINES_FORMAT) {
         Decoded::Ok(v) => v,
         Decoded::Corrupt => return (Decoded::Corrupt, repairs),
         Decoded::Newer => return (Decoded::Newer, repairs),
@@ -122,13 +130,18 @@ pub(crate) fn decode_lines(bytes: &[u8]) -> (Decoded<LinesState>, IdRepairs) {
 }
 
 pub(crate) fn decode<T: DeserializeOwned>(bytes: &[u8], current: u32) -> Decoded<T> {
+    decode_since(bytes, current, current)
+}
+
+/// Reads any format from `oldest` to `current`.
+fn decode_since<T: DeserializeOwned>(bytes: &[u8], oldest: u32, current: u32) -> Decoded<T> {
     let Ok(probe) = serde_json::from_slice::<Probe>(bytes) else {
         return Decoded::Corrupt;
     };
     if probe.format > current {
         return Decoded::Newer;
     }
-    if probe.format != current {
+    if probe.format < oldest {
         return Decoded::Corrupt;
     }
     match serde_json::from_slice(bytes) {
@@ -236,10 +249,27 @@ pub(crate) struct LinesState {
     pub(crate) routing_revision: u64,
 }
 
+impl LinesState {
+    /// The oldest format that can hold these lines.
+    pub(crate) fn needed_format(&self) -> u32 {
+        let new = |l: &LineRecord| {
+            matches!(
+                l.profile.spec.protocol(),
+                Protocol::AnyTls | Protocol::OpenVpn
+            )
+        };
+        if self.lines.iter().any(new) {
+            LINES_FORMAT
+        } else {
+            FIRST_FORMAT
+        }
+    }
+}
+
 impl Default for LinesState {
     fn default() -> Self {
         LinesState {
-            format: LINES_FORMAT,
+            format: FIRST_FORMAT,
             revision: 0,
             selected: None,
             lines: Vec::new(),
@@ -383,8 +413,16 @@ impl Secrets {
     }
 
     pub(crate) fn encode_with_max(&self, max: usize) -> Result<Zeroizing<Vec<u8>>, StoreError> {
+        let new = |bag: &SecretBag| {
+            bag.slots()
+                .any(|s| matches!(s, SecretSlot::ClientKey | SecretSlot::ControlKey))
+        };
         let out = SecretsOut {
-            format: SECRETS_FORMAT,
+            format: if self.lines.values().any(new) {
+                SECRETS_FORMAT
+            } else {
+                FIRST_FORMAT
+            },
             lines: self
                 .lines
                 .iter()
@@ -412,7 +450,7 @@ impl Secrets {
 
     /// Reads the plaintext of `secrets.bin`.
     pub(crate) fn decode(bytes: &[u8]) -> Decoded<Secrets> {
-        let parsed: SecretsIn = match decode(bytes, SECRETS_FORMAT) {
+        let parsed: SecretsIn = match decode_since(bytes, FIRST_FORMAT, SECRETS_FORMAT) {
             Decoded::Ok(p) => p,
             Decoded::Corrupt => return Decoded::Corrupt,
             Decoded::Newer => return Decoded::Newer,

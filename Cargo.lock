@@ -2787,7 +2787,7 @@ dependencies = [
 
 [[package]]
 name = "qingzhou-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ico",
  "log",
@@ -2833,7 +2833,7 @@ dependencies = [
 
 [[package]]
 name = "qz-backup"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "aws-lc-rs",
  "base64 0.22.1",
@@ -2848,7 +2848,7 @@ dependencies = [
 
 [[package]]
 name = "qz-config"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "percent-encoding",
@@ -2860,7 +2860,7 @@ dependencies = [
 
 [[package]]
 name = "qz-diag"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "aho-corasick",
  "hmac",
@@ -2877,7 +2877,7 @@ dependencies = [
 
 [[package]]
 name = "qz-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -2889,7 +2889,7 @@ dependencies = [
 
 [[package]]
 name = "qz-itest"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "qingzhou-app",
@@ -2908,7 +2908,7 @@ dependencies = [
 
 [[package]]
 name = "qz-net"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "http-body-util",
@@ -2932,7 +2932,7 @@ dependencies = [
 
 [[package]]
 name = "qz-node"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "idna",
@@ -2947,7 +2947,7 @@ dependencies = [
 
 [[package]]
 name = "qz-proto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "serde",
@@ -2959,7 +2959,7 @@ dependencies = [
 
 [[package]]
 name = "qz-service"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
@@ -2990,7 +2990,7 @@ dependencies = [
 
 [[package]]
 name = "qz-store"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "getrandom 0.4.4",
  "qz-engine",
@@ -3004,7 +3004,7 @@ dependencies = [
 
 [[package]]
 name = "qz-winsvc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "sha2 0.11.3",
@@ -3020,7 +3020,7 @@ dependencies = [
 
 [[package]]
 name = "qz-winsys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "tempfile",

@@ -451,6 +451,7 @@ Tauri NSIS 安装程序支持 `/S`（静默）、`/P`（只显示进度）、`/D
 
 - NSIS 钩子已随打包实际编译过（Tauri 自取的 NSIS 3.13）。单独用同一个 makensis 编生成的 `installer.nsi`，只有一条来自 Tauri 自带简体中文语言文件的警告（6040，`choowHowToInstall` 未翻译），钩子本身没有警告。
 - 安装包已在一台 Windows 11 真机上提权完整安装过一次：安装前后钩子的各个步骤（`CheckInstallDir`、`CheckConflicts`、`StopService`、`PrepareInstallDir`、`VerifyInstallDir`、`PrepareDataDir`、`RegisterService`、`StartService`）全部走完，后台服务注册并启动；界面能连上服务，能连接，分流生效；安装目录里的“运行自检.cmd”通过。`VerifyInstallDir` 通过，说明那次安装放下的文件与第 2 节的清单相符。上级目录预检与服务自查规则是否逐项一致，靠读 `installdir.rs` 对照，没有两边对同一批目录跑过比对。
+- 自动构建（`.github/workflows/windows.yml`）在 GitHub 的 Windows Server 机器上静默走过：安装、命令行自检、覆盖安装、卸载（保留数据）、从 0.1.0 升级。合并到 main 后的那次构建就是正式构建，产物要手工放到发布页，源码包沿用同一 sing-box 版本第一次发布时的那一个。
 - **仍然没有在真机上走过的**：卸载（含删除数据）、升级（覆盖安装）、重启和睡眠唤醒后的表现、服务崩溃后的自动重启、多个 Windows 账户、Windows 10。
 - `build.ps1`、`generate-notices.ps1` 已实际运行，开发快照（`-DevSnapshot`）和正式构建（带源码包和发布页地址）两支都运行过。
 - cargo-about 0.9.3 在工作区下的调用方式实际运行过，两份清单核对过：界面的有 tauri、wry，没有 rustls、aws-lc-rs；服务的有 rustls、aws-lc-rs，没有 tauri、wry。

@@ -1,12 +1,17 @@
 # Tests, builds and installs Qingzhou on a real Windows machine.
 #
-# The installer built here is a development snapshot, which packaging/README.md does not allow to be handed out.
-# So the artifact holds only Qingzhou's own programs and the generated installer script, never sing-box or the
-# rule files.
+# For a pull request the installer is a development snapshot, which packaging/README.md does not allow to be handed
+# out. So that artifact holds only Qingzhou's own programs and the generated installer script, never sing-box or
+# the rule files.
+#
+# For main it is the release build. Its artifact is what goes on the Releases page, next to the sing-box source
+# package; publishing it stays a separate, manual step.
 name: windows
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -80,7 +85,9 @@ jobs:
         with:
           node-version: 24
       - name: Download the pinned third-party files
-        run: ./.github/fetch-third-party.ps1 -OutDir "$env:RUNNER_TEMP\third-party"
+        run: |
+          ./.github/fetch-third-party.ps1 -OutDir "$env:RUNNER_TEMP\third-party" -Previous `
+            -Source:$('${{ github.event_name }}' -ne 'pull_request')
       - name: Install the packaging tools
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -91,11 +98,21 @@ jobs:
         run: |
           $dir = "$env:RUNNER_TEMP\third-party"
           $archive = (Get-ChildItem $dir -Filter 'sing-box-*-windows-amd64.zip').FullName
+          $kind = @{ DevSnapshot = $true }
+          if ('${{ github.event_name }}' -ne 'pull_request') {
+            $version = (Get-Content app\src-tauri\tauri.conf.json -Raw -Encoding UTF8 | ConvertFrom-Json).version
+            $kind = @{
+              SingBoxSourceArchive = (Get-ChildItem $dir -Filter 'sing-box-*-src-vendored.tar.gz').FullName
+              ReleasePageUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/tag/v$version"
+            }
+          }
           .\packaging\build.ps1 -SingBoxArchive $archive -RulesDir "$dir\rules" -GplText "$dir\gpl-3.0.txt" `
-            -DevSnapshot -NpmCi -AllowPrebuiltNasm
+            -NpmCi -AllowPrebuiltNasm @kind
       - name: Install, check and uninstall
         shell: powershell
-        run: .\.github\check-installer.ps1 -OutDir packaging\out\check
+        run: |
+          .\.github\check-installer.ps1 -OutDir packaging\out\check `
+            -PreviousSetup "$env:RUNNER_TEMP\third-party\previous-setup.exe"
       - name: Collect Qingzhou's own files
         if: ${{ !cancelled() }}
         shell: powershell
@@ -115,3 +132,11 @@ jobs:
           name: qingzhou-own-files
           path: packaging/out/own
           retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          name: qingzhou-release
+          path: |
+            packaging/out/dist/*.exe
+            packaging/out/dist/SHA256SUMS.txt
+          if-no-files-found: error

@@ -19,7 +19,7 @@ members = [
 [workspace.package]
 # The one product version: the UI, the background service and every library crate share it.
 # app/src-tauri/tauri.conf.json still carries its own `version`; packaging/build.ps1 checks the two agree.
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 # The highest any crate or dependency needs (the UI and the tauri stack); every crate inherits it.
 rust-version = "1.92"

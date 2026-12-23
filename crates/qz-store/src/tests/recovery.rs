@@ -407,7 +407,7 @@ fn secrets_under_unrepresentable_ids_are_skipped() {
 fn newer_line_library_is_never_written() {
     let (dir, ids) = populated();
     let p = path(dir.path(), FileKind::Lines);
-    let newer = br#"{"format":2,"revision":9,"lines":"a shape this version does not know"}"#;
+    let newer = br#"{"format":3,"revision":9,"lines":"a shape this version does not know"}"#;
     std::fs::write(&p, newer).unwrap();
     let secrets_before = std::fs::read(path(dir.path(), FileKind::Secrets)).unwrap();
     let (store, notices) = open(dir.path());

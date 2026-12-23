@@ -12,9 +12,10 @@
 //! type the interface does not know is skipped. Renaming or removing anything, or adding a
 //! value to an enum, needs a new major version.
 //!
-//! These rules apply from the first published release on. Until then the interface and the
-//! service always ship from the same build, so every change before that release belongs to 1.0
-//! and does not bump the version.
+//! These rules apply from the first published release (0.1.0, protocol 1.0) on.
+//!
+//! * 1.0: release 0.1.0.
+//! * 2.0: release 0.2.0. New enum values for AnyTLS and OpenVPN lines.
 
 use serde::{Deserialize, Serialize};
 
@@ -33,7 +34,7 @@ pub struct ProtocolVersion {
 }
 
 /// The protocol version implemented by this crate.
-pub const PROTOCOL_VERSION: ProtocolVersion = ProtocolVersion { major: 1, minor: 0 };
+pub const PROTOCOL_VERSION: ProtocolVersion = ProtocolVersion { major: 2, minor: 0 };
 
 /// The peers' versions cannot work together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
