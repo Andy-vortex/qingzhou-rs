@@ -22,7 +22,19 @@ New-LocalUser -Name $name -Password $password | Out-Null
 Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $name
 $credential = [pscredential]::new("$env:COMPUTERNAME\$name", $password)
 
-$environment = @{ CARGO_MANIFEST_DIR = $crate; QZ_TEST_SINGBOX = $env:QZ_TEST_SINGBOX }
+# Start-Process hands on this process's variables, so the folders of the administrator's profile, which the new
+# account may not write to, have to be replaced. The profile itself is created by the first -LoadUserProfile.
+$userProfile = Join-Path (Split-Path -Parent $env:USERPROFILE) $name
+$environment = @{
+    CARGO_MANIFEST_DIR = $crate
+    QZ_TEST_SINGBOX    = $env:QZ_TEST_SINGBOX
+    USERNAME           = $name
+    USERPROFILE        = $userProfile
+    APPDATA            = "$userProfile\AppData\Roaming"
+    LOCALAPPDATA       = "$userProfile\AppData\Local"
+    TEMP               = "$userProfile\AppData\Local\Temp"
+    TMP                = "$userProfile\AppData\Local\Temp"
+}
 $failed = @()
 foreach ($program in $programs) {
     $leaf = Split-Path -Leaf $program
