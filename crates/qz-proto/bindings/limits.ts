@@ -37,6 +37,6 @@ export const MAX_DIAGNOSTICS_CHUNK_BASE64 = 1398104;
 export const MAX_EXPORT_FILE_NAME_CHARS = 128;
 export const SERVICE_SPECIFIC_ERROR = 1066;
 export const MAX_UI_LOG_BYTES = 262144;
-export const PROTOCOL_MAJOR = 1;
+export const PROTOCOL_MAJOR = 2;
 export const PROTOCOL_MINOR = 0;
 export const MAX_TIMESTAMP_MS = 32503680000000;

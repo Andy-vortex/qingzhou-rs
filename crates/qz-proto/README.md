@@ -17,7 +17,7 @@
 
 ## 握手
 
-1. 界面连上管道后的第一帧必须是 `{"kind":"hello","protocol":{"major":1,"minor":0},"client_version":"…"}`。
+1. 界面连上管道后的第一帧必须是 `{"kind":"hello","protocol":{"major":2,"minor":0},"client_version":"…"}`。
 2. 服务用 `accept_hello` 作答：
    - 主版本相同：回 `welcome`，带协商后的版本（取较小的次版本）、服务程序版本、sing-box 版本和服务接受的帧上限；之后开始推送事件、接受请求。
    - 主版本不同或 hello 本身不合法：回 `rejected`（错误码 `version_mismatch` / `invalid_argument`），然后断开。
@@ -31,7 +31,7 @@
 - 不认识的请求种类不忽略：服务回 `failure`（`unsupported_request`），并带上原请求 id（`ClientMessage::from_json` 会尽量取回 id）。理由：界面发出的操作要么执行、要么明确失败，不能静默吞掉。
 - 不认识的事件种类：界面跳过（`InboundErrorKind::UnsupportedEvent`），因为事件只是通知。
 - 改名、删除、给枚举加新值都属于不兼容修改，需要提升主版本。原因：枚举按取值严格解析，旧的一方遇到不认识的取值时整条消息解析失败（例如带新错误码的 `failure`、含新拒绝原因的 `import_preview`），而不是只丢掉那个值；提升主版本让握手直接以 `version_mismatch` 拒绝，不会连上之后才零散出错。
-- 以上规则从第一次正式发布起生效。发布之前界面和服务总是同一次构建一起出，不存在新旧混搭，发布前的所有改动都算在 1.0 里，不提升版本。
+- 以上规则从第一次正式发布（0.1.0，协议 1.0）起生效。0.2.0 为 AnyTLS 和 OpenVPN 线路加了枚举值，协议是 2.0。
 
 ## 消息一览
 

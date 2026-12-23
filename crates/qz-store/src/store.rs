@@ -13,9 +13,8 @@ use zeroize::Zeroizing;
 use crate::env::{RandomSource, StoreOptions, random_id};
 use crate::error::{FileKind, Notice, NoticeCode, StoreError};
 use crate::files::{
-    self, Decoded, LINES_FORMAT, LineRecord, LinesState, MEMORY_FORMAT, MemoryEntry, MemoryFile,
-    PREFS_FORMAT, PrefsFile, SERVERS_FORMAT, Secrets, ServerRecord, ServersFile,
-    SubscriptionRecord,
+    self, Decoded, LineRecord, LinesState, MEMORY_FORMAT, MemoryEntry, MemoryFile, PREFS_FORMAT,
+    PrefsFile, SERVERS_FORMAT, Secrets, ServerRecord, ServersFile, SubscriptionRecord,
 };
 use crate::fsio::{DirLock, Disk, PlainRead, SealedRead, lock_dir};
 use crate::limits::{
@@ -808,7 +807,7 @@ impl Store {
             .lines
             .routing_revision
             .saturating_add(u64::from(routing_changed));
-        next.format = LINES_FORMAT;
+        next.format = next.needed_format();
         let lines_bytes = files::encode(&next, FileKind::Lines, MAX_LINES_FILE_BYTES)?;
         let mut pool = g.secrets.clone();
         pool.lines.extend(added.lines);

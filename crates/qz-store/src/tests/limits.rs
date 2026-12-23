@@ -3,8 +3,10 @@
 use super::*;
 use crate::SubscriptionUrl;
 use crate::error::StoreError;
+use crate::files::{Decoded, Secrets};
 use crate::limits::{MAX_LINES, MAX_PROGRAMS, MAX_SUBSCRIPTIONS};
 use crate::model::Routing;
+use qz_node::{NodeId, SecretBag, SecretSlot};
 
 // Every content the limits allow (about 2 MiB) fits the sealed-file limit (2 MiB).
 const _: () = assert!(crate::limits::SECRETS_WORST_CASE_BYTES <= crate::limits::MAX_SECRETS_BYTES);
@@ -281,4 +283,45 @@ fn a_line_waiting_for_its_login_is_kept_but_not_ready() {
         .replace_line(&ids[0], openvpn("work", Some(("alice", "fake-pw")), key))
         .unwrap();
     assert_eq!(store.line(&ids[0]).unwrap().status, LineStatus::Ready);
+}
+
+/// Version 0.1.0 reads format 1 only, and takes a newer number as "do not touch".
+#[test]
+fn the_newer_format_is_written_only_for_lines_that_need_it() {
+    let format = |dir: &std::path::Path| {
+        let bytes = std::fs::read(path(dir, crate::FileKind::Lines)).unwrap();
+        serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()["format"].clone()
+    };
+    let dir = tempdir();
+    let (store, _) = open(dir.path());
+    store.add_lines(vec![ss("plain", 1, "fake")]).unwrap();
+    assert_eq!(format(dir.path()), 1);
+    let ids = store
+        .add_lines(vec![openvpn("work", None, "PRIVATE KEY:QUJD")])
+        .unwrap();
+    assert_eq!(format(dir.path()), 2);
+    drop(store);
+    let (store, notices) = open(dir.path());
+    assert!(notices.is_empty(), "{notices:?}");
+    assert_eq!(store.lines().len(), 2);
+    store.remove_lines(&ids).unwrap();
+    assert_eq!(format(dir.path()), 1);
+}
+
+#[test]
+fn secrets_use_the_newer_format_only_for_openvpn_keys() {
+    let encoded = |slot: SecretSlot| {
+        let mut bag = SecretBag::new();
+        bag.insert(slot, Secret::new("fake".to_owned()).unwrap());
+        let mut secrets = Secrets::default();
+        secrets
+            .lines
+            .insert((NodeId::parse(&"0".repeat(32)).unwrap(), 1), bag);
+        let bytes = secrets.encode().unwrap();
+        assert!(matches!(Secrets::decode(&bytes), Decoded::Ok(_)));
+        serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()["format"].clone()
+    };
+    assert_eq!(encoded(SecretSlot::Password), 1);
+    assert_eq!(encoded(SecretSlot::ClientKey), 2);
+    assert_eq!(encoded(SecretSlot::ControlKey), 2);
 }

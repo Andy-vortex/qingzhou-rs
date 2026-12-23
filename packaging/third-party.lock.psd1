@@ -54,8 +54,8 @@
             File       = 'geosite-cn.srs'
             Repository = 'https://github.com/SagerNet/sing-geosite'
             Branch     = 'rule-set'
-            Commit     = 'e84d8dfb9b64a0163b939ad941d003449e069c05'
-            Sha256     = '7a626a3ba70c7b601dbc7b0797d3d5f72f04f4e163af6d1986cbd025bd5e9f6e'
+            Commit     = 'e544a9dda8539174c1d2682c331bdea1352d5ad3'
+            Sha256     = '896e6e3d5fa9a1e9de53d488551ca5d65301f811f708e33c66fbf797c8d04f5b'
             License    = 'GPL-3.0-or-later'
         }
     )

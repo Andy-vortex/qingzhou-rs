@@ -31,7 +31,9 @@ The user guide ([`docs/使用说明.md`](docs/使用说明.md), in Chinese, also
 
 ### Status
 
-Version 0.1.0 is an early release. The code has automated tests, including comparisons against the previous implementation. On real hardware, the installer has been run once, in full, on a Windows 11 computer: every installation step completed, the background service was registered and started, connecting worked with split routing in effect, and the command-line self-test in the installation folder passed.
+Version 0.2.0 is an early release. The code has automated tests, including comparisons against the previous implementation; they also run on Windows for every change, together with a silent installation, self-test, upgrade from 0.1.0 and uninstallation on a Windows Server build machine. On real hardware, the installer of version 0.1.0 has been run once, in full, on a Windows 11 computer: every installation step completed, the background service was registered and started, connecting worked with split routing in effect, and the command-line self-test in the installation folder passed.
+
+OpenVPN and AnyTLS, new in 0.2.0, have been connected to test servers on Linux only; nobody has connected such a line from the interface on Windows yet.
 
 Not yet tried on a real machine: uninstalling, upgrading (installing over an existing version), behaviour after a restart or after sleep, automatic restart of the service after a crash, several Windows accounts, and Windows 10. The remaining real-machine checks are listed in [`docs/发布前检查清单.md`](docs/发布前检查清单.md), and [`packaging/README.md`](packaging/README.md) section 12 describes what has been verified. Please report problems you find.
 
@@ -147,7 +149,9 @@ The code of this project was written mainly with the help of an AI coding assist
 
 ### 当前状态
 
-0.1.0 是早期版本。代码有自动化测试，包括与上一代实现的对照。真机上，安装包已在一台 Windows 11 电脑上完整安装过一次：安装的各个步骤全部走完，后台服务注册并启动，能连接、分流生效，安装目录里的命令行自检通过。
+0.2.0 是早期版本。代码有自动化测试，包括与上一代实现的对照；每次改动还会在 Windows 上跑这些测试，并在一台 Windows Server 构建机上静默安装、自检、从 0.1.0 升级、卸载。真机上，0.1.0 的安装包已在一台 Windows 11 电脑上完整安装过一次：安装的各个步骤全部走完，后台服务注册并启动，能连接、分流生效，安装目录里的命令行自检通过。
+
+0.2.0 新加的 OpenVPN 和 AnyTLS 只在 Linux 上连通过测试服务器，还没有人在 Windows 上从界面连接过这两种线路。
 
 还没有在真机上试过的：卸载、升级（覆盖安装）、重启和睡眠唤醒后的表现、服务崩溃后的自动重启、多个 Windows 账户、Windows 10。其余的真机检查列在[发布前检查清单](docs/发布前检查清单.md)里，已经验证到哪一步见 [`packaging/README.md`](packaging/README.md) 第 12 节。发现问题请反馈。
 
