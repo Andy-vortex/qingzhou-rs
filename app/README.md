@@ -93,6 +93,7 @@ tests/                    单元测试
 | `params-subscription` | 订阅线路的参数面板（只读，顶部显示原因） | lines |
 | `params-insecure` | 不校验证书的线路：“证书校验：已关闭（不安全）”和“改为校验证书” | lines |
 | `params-wireguard` | WireGuard 线路：查看指纹与由私钥推出的公钥 | lines |
+| `params-openvpn` | OpenVPN 线路还没填账号密码：密码框自动打开，私钥只能重新导入来换 | lines |
 | `switched` | 刚无缝切换完，状态区显示关掉的旧连接条数 | home |
 | `connected` | 已连接，检查全部正常 | home |
 | `switching` / `switching-restart` | 切换线路（无缝 / 断开几秒） | home |

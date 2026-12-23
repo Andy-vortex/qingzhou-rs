@@ -49,7 +49,7 @@ impl fmt::Debug for BackupContent {
 pub enum LineBody {
     /// `link`: one share link, or the text of one WireGuard configuration file.
     Link(Zeroizing<String>),
-    /// `outbound`: one sing-box outbound object (for `type: wireguard`, the endpoint object).
+    /// `outbound`: one sing-box outbound object (for `type: wireguard` and `openvpn-client`, the endpoint object).
     Outbound(Value),
     /// `config`: a sing-box configuration fragment, an object holding an `outbounds` and/or an
     /// `endpoints` array (only these two keys are kept), for a line sing-box writes as more than
@@ -103,7 +103,7 @@ pub struct LineSourceInfo {
     pub origin: Option<LineOrigin>,
     /// `format`: the format the line was first imported from, as qz-node writes
     /// [`SourceFormat`] (`share_link`, `sing_box_json`, `sip008_json`, `clash_yaml`,
-    /// `wire_guard_conf`).
+    /// `wire_guard_conf`, `openvpn_conf`).
     pub format: Option<SourceFormat>,
     /// `base64_wrapped`: the imported text was wrapped in base64.
     pub base64_wrapped: Option<bool>,

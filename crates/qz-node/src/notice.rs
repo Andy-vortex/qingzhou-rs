@@ -33,6 +33,10 @@ pub enum NoticeCode {
     PinNotConvertible,
     /// More notices than shown were produced.
     MoreNotices,
+    /// The line asks for a user name and password the source did not (fully) hold.
+    LoginMissing,
+    /// An OpenVPN file does not ask to check that the certificate belongs to a server.
+    ServerRoleUnchecked,
     /// The import was cut off at a limit.
     Truncated,
     /// Entries in the document that are not proxies (groups, rules, DNS, ...) were ignored.
@@ -140,6 +144,42 @@ const ROUTING_FIELDS: &[&str] = &[
     "allowed_ips",
     "allowed-ips",
     "allowedips",
+    // OpenVPN.
+    "route",
+    "route-ipv6",
+    "route-metric",
+    "route-gateway",
+    "route-delay",
+    "route-method",
+    "route-nopull",
+    "route-noexec",
+    "route-up",
+    "route-pre-down",
+    "redirect-private",
+    "pull-filter",
+    "dhcp-option",
+    "dhcp-renew",
+    "dhcp-release",
+    "register-dns",
+    "block-outside-dns",
+    "block-ipv6",
+    "ip-win32",
+    "ifconfig",
+    "ifconfig-ipv6",
+    "ifconfig-nowarn",
+    "iproute",
+    "local",
+    "up",
+    "down",
+    "down-pre",
+    "ipchange",
+    "tls-verify",
+    "client-nat",
+    "cd",
+    "chroot",
+    "config",
+    "askpass",
+    "mark",
 ];
 
 /// Notice for a dropped field.

@@ -69,9 +69,10 @@
 //!
 //! # Size of the secrets file
 //!
-//! The secrets of one line may take at most [`limits::MAX_LINE_SECRET_BYTES`] (JSON-escaped);
-//! larger ones are refused when saving. With the line, subscription and URL limits this bounds
-//! the plaintext of `secrets.bin` by [`limits::SECRETS_WORST_CASE_BYTES`] (about 1.6 MiB),
+//! The secrets of one line may take at most [`limits::MAX_LINE_SECRET_BYTES`] (JSON-escaped),
+//! those of a line with key files (OpenVPN) [`limits::MAX_LINE_SECRET_BYTES_WITH_KEYS`], with a
+//! total for what goes beyond the former; larger ones are refused when saving. With the line, subscription and URL limits this bounds
+//! the plaintext of `secrets.bin` by [`limits::SECRETS_WORST_CASE_BYTES`] (about 2 MiB),
 //! which a test checks against an encoded worst case and against the sealed-file limit.
 //!
 //! # Line ids

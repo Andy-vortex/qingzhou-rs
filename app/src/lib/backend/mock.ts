@@ -1009,11 +1009,16 @@ export class MockTransport implements Transport {
     const host = next.params.find((p) => p.key === 'server')?.value ?? '';
     const port = next.params.find((p) => p.key === 'port')?.value ?? '';
     const insecure = next.params.find((p) => p.key === 'cert_check')?.value === 'insecure';
+    // A line waiting for its login becomes usable once it has both halves.
+    const loginDone =
+      line.unusable_reason === 'missing_login' && !!next.params.find((p) => p.key === 'username')?.value && next.secrets.every((s) => s.slot !== 'password' || s.set);
     this.lines = {
       ...this.lines,
       revision: this.lines.revision + 1,
       lines: this.lines.lines.map((l) =>
-        l.id === line.id ? { ...l, server: port ? `${host}:${port}` : host, insecure_tls: insecure, has_secret: l.has_secret || update.secrets.length > 0 } : l,
+        l.id === line.id
+          ? { ...l, server: port ? `${host}:${port}` : host, insecure_tls: insecure, has_secret: l.has_secret || update.secrets.length > 0, ...(loginDone ? { usable: true, unusable_reason: null } : {}) }
+          : l,
       ),
     };
     // The service's wording (params_changed): with a connection running, when the change applies.
@@ -1033,7 +1038,7 @@ export class MockTransport implements Transport {
     return entries.map((p) => {
       const line = this.lines.lines.find((l) => l.id === p.line_id);
       if (!line) return { program: p.program, status: 'deleted', reason: null };
-      if (!line.usable) return { program: p.program, status: 'unavailable', reason: line.unusable_reason === 'missing_secret' ? '线路缺少密钥' : '线路参数有误' };
+      if (!line.usable) return { program: p.program, status: 'unavailable', reason: line.unusable_reason === 'missing_secret' ? '线路缺少密钥' : line.unusable_reason === 'missing_login' ? '线路还没有填账号密码' : '线路参数有误' };
       return { program: p.program, status: 'usable', reason: null };
     });
   }
@@ -1144,6 +1149,7 @@ export class MockTransport implements Transport {
         continue;
       }
       const id = this.id('l');
+      const waiting = e.warnings.some((w) => w.code === 'login_missing');
       this.lines.lines.push({
         id,
         name: e.name ?? `${e.kind ?? 'line'} ${e.index + 1}`,
@@ -1152,8 +1158,8 @@ export class MockTransport implements Transport {
         server: e.server ?? '',
         source: subscriptionId ? { type: 'subscription', subscription_id: subscriptionId } : { type: 'manual' },
         pinned: false,
-        usable: true,
-        unusable_reason: null,
+        usable: !waiting,
+        unusable_reason: waiting ? 'missing_login' : null,
         has_secret: true,
         insecure_tls: e.insecure_tls,
         verification: { mode: { type: 'learn' }, via_relay: false, remembered_exit: null, remembered_at: null },

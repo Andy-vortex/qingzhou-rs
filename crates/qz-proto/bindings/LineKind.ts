@@ -3,4 +3,4 @@
 /**
  * Protocol family of a line.
  */
-export type LineKind = "shadowsocks" | "shadowtls" | "vmess" | "vless" | "trojan" | "hysteria2" | "tuic" | "wireguard";
+export type LineKind = "shadowsocks" | "shadowtls" | "vmess" | "vless" | "trojan" | "anytls" | "hysteria2" | "tuic" | "wireguard" | "openvpn";

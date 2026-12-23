@@ -50,7 +50,7 @@ fn every_sample_becomes_a_line() {
         assert_eq!(line.protocol, expected_protocol, "{}", s.name);
         assert_eq!(
             line.kind == LineKind::Endpoint,
-            line.protocol == "wireguard",
+            matches!(line.protocol.as_str(), "wireguard" | "openvpn-client"),
             "{}",
             s.name
         );

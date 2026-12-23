@@ -230,8 +230,8 @@ fn samples() -> Vec<(String, bool, &'static str)> {
             "version": 3, "password": SECRET_B, "tls": { "enabled": true, "server_name": "www.example.com" } }] }).to_string(), true,
             "单独的 ShadowTLS 出站用不了，要有一个经它连接（detour）的 Shadowsocks 出站。"),
         (json!({ "outbounds": [{ "tag": "x", "server": "203.0.113.114" }] }).to_string(), true, "这一项没有写 type。"),
-        (json!({ "outbounds": [{ "type": "anytls", "tag": "x", "server": "203.0.113.115", "server_port": 443 }] }).to_string(), true,
-            "轻舟暂不支持“anytls”类型。"),
+        (json!({ "outbounds": [{ "type": "naive", "tag": "x", "server": "203.0.113.115", "server_port": 443 }] }).to_string(), true,
+            "轻舟暂不支持“naive”类型。"),
         (ob(json!({ "type": "trojan", "tag": "t", "server": "203.0.113.116", "server_port": 443, "password": SECRET_A })), true,
             "Trojan 出站要开启 TLS。"),
         (ob(json!({ "type": "hysteria2", "tag": "h", "server": "203.0.113.117", "server_port": 443, "password": SECRET_A })), true,
@@ -266,7 +266,7 @@ fn samples() -> Vec<(String, bool, &'static str)> {
         // mod.rs
         ("   ".to_owned(), true, "内容是空的。"),
         ("just some words".to_owned(), true,
-            "认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件。"),
+            "认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件、OpenVPN 配置文件（.ovpn）。"),
         ("https://sub.example.com/link".to_owned(), true, "这是订阅地址，请在“订阅”里添加，轻舟会下载里面的内容再导入。"),
         (format!("trojan://{SECRET_A}@203.0.113.125:443?sni=a.example.com#a\ntrojan://{SECRET_A}@203.0.113.125:443?sni=a.example.com#b"), true,
             "和第 1 条是同一条线路（协议、服务器、端口、传输设置和凭据都相同），跳过了。"),
@@ -482,9 +482,9 @@ fn more_samples() -> Vec<(String, bool, &'static str)> {
             "轻舟不支持 Hysteria2 的 Realm 模式（经第三方会合服务打洞）。",
         ),
         (
-            "anytls://x@203.0.113.84:443".to_owned(),
+            "snell://x@203.0.113.84:443".to_owned(),
             true,
-            "轻舟暂不支持“anytls”协议。",
+            "轻舟暂不支持“snell”协议。",
         ),
         (
             "trojan://x@203.0.113.85:443?sni=a.example.com\nhttp://example.com/sub".to_owned(),

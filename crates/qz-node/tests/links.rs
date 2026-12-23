@@ -407,11 +407,51 @@ fn wireguard_link() {
 }
 
 #[test]
+fn anytls() {
+    let n = one("anytls://fake%2Fpassword@any.example.com/?sni=real.example.com&insecure=0#Any");
+    let NodeSpec::AnyTls(a) = &n.draft.spec else {
+        panic!("{:?}", n.draft.spec)
+    };
+    // The port is optional in this link format.
+    assert_eq!(a.server.port.get(), 443);
+    assert_eq!(a.password.expose(), "fake/password");
+    assert_eq!(
+        a.tls.server_name.as_ref().map(Host::to_config_string),
+        Some("real.example.com".to_owned())
+    );
+    assert!(n.notices.is_empty(), "{:?}", n.notices);
+    // v2rayN writes the defaults out.
+    let n = one("anytls://fake@203.0.113.9:8443?security=tls&type=tcp&headerType=none&fp=chrome#x");
+    assert!(n.notices.is_empty(), "{:?}", n.notices);
+    for (link, kind) in [
+        ("anytls://203.0.113.9:443", FailureKind::MissingField),
+        (
+            "anytls://fake@203.0.113.9:443?type=ws",
+            FailureKind::UnsupportedFeature,
+        ),
+        (
+            "anytls://fake@203.0.113.9:443?security=reality&pbk=x",
+            FailureKind::UnsupportedFeature,
+        ),
+        (
+            "anytls://fake@203.0.113.9:443?security=none",
+            FailureKind::UnsupportedFeature,
+        ),
+        (
+            "anytls://fake@203.0.113.9:443?insecure=1",
+            FailureKind::InsecureRejected,
+        ),
+    ] {
+        assert_eq!(fail(link).kind, kind, "{link}");
+    }
+}
+
+#[test]
 fn unsupported_schemes_are_named() {
     for (link, word) in [
         ("ssr://abc", "ShadowsocksR"),
         ("hysteria://x@203.0.113.1:1", "Hysteria v1"),
-        ("anytls://x@203.0.113.1:1", "anytls"),
+        ("snell://x@203.0.113.1:1", "snell"),
         ("socks5://203.0.113.1:1080", "socks5"),
         ("foo://bar", "foo"),
     ] {

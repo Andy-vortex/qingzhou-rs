@@ -177,6 +177,49 @@ pub(crate) fn hy2(name: &str, octet: u8, password: &str, obfs: &str) -> NewLine 
     }
 }
 
+/// An OpenVPN line with a client certificate and `tls-crypt`; without `login` it asks for one that
+/// is not filled in.
+pub(crate) fn openvpn(name: &str, login: Option<(&str, &str)>, key: &str) -> NewLine {
+    let text = |t: &str| Secret::for_slot(qz_node::SecretSlot::ClientKey, t.to_owned()).unwrap();
+    let certificate = || {
+        qz_node::PemCertificate::parse(
+            "-----BEGIN CERTIFICATE-----\nQUJD\n-----END CERTIFICATE-----",
+        )
+        .unwrap()
+    };
+    let spec = NodeSpec::OpenVpn(Box::new(qz_node::OpenVpnSpec {
+        server: ServerEndpoint {
+            host: Host::Ip(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 9))),
+            port: port(1194),
+        },
+        network: qz_node::OpenVpnNetwork::Udp,
+        login: Some(qz_node::OpenVpnLogin {
+            username: login.map_or("", |l| l.0).to_owned(),
+            password: login.map(|l| text(l.1)),
+        }),
+        ca: certificate(),
+        client: Some(qz_node::OpenVpnClientCertificate {
+            certificate: certificate(),
+            key: text(key),
+        }),
+        control: Some(qz_node::OpenVpnControlWrap {
+            kind: qz_node::ControlWrapKind::TlsCrypt,
+            direction: None,
+            key: text(&"0a".repeat(256)),
+        }),
+        server_name: None,
+        require_server_role: true,
+        ciphers: qz_node::OpenVpnCipher::DEFAULTS.to_vec(),
+        fallback_cipher: None,
+        auth: qz_node::OpenVpnDigest::Sha256,
+        compression: None,
+    }));
+    NewLine {
+        draft: draft(name, spec),
+        insecure_confirmed: false,
+    }
+}
+
 /// A Trojan line on 198.51.100.`octet` that skips certificate verification.
 pub(crate) fn trojan_insecure(name: &str, octet: u8, password: &str, confirmed: bool) -> NewLine {
     let spec = NodeSpec::Trojan(TrojanSpec {

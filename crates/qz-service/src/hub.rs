@@ -469,10 +469,28 @@ impl Hub {
         };
         let verifier = ExitVerifier::new(DynTransport(transport), self.deps.clock.clone())
             .with_endpoints(self.deps.probes.endpoints());
-        let mut memory = self.store.load(&line);
-        let result = match verifier.verify(&info, &all, &mut memory, cancel).await {
-            Ok(r) => r,
-            Err(_) => return VerifyOutcome::Cancelled,
+        // An OpenVPN line refuses connections until its tunnel is up, which takes a few seconds
+        // after the core started: an answerless round is repeated for a while.
+        let patience = NodeId::parse(line.as_str())
+            .ok()
+            .and_then(|id| self.store.line(&id))
+            .filter(|v| v.profile.spec.protocol() == qz_node::Protocol::OpenVpn)
+            .map(|_| self.cfg.openvpn_patience);
+        let started = tokio::time::Instant::now();
+        let (result, memory) = loop {
+            let mut memory = self.store.load(&line);
+            let result = match verifier.verify(&info, &all, &mut memory, cancel).await {
+                Ok(r) => r,
+                Err(_) => return VerifyOutcome::Cancelled,
+            };
+            let wait = result.exit_ip.is_none() && patience.is_some_and(|p| started.elapsed() < p);
+            if !wait {
+                break (result, memory);
+            }
+            tokio::select! {
+                () = cancel.cancelled() => return VerifyOutcome::Cancelled,
+                () = tokio::time::sleep(Duration::from_secs(1)) => {}
+            }
         };
         self.store.save(&line, &memory);
         if let Some(e) = self.store.take_memory_error() {

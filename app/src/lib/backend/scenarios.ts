@@ -240,6 +240,15 @@ export function buildScenario(id: ScenarioId, now: number): ScenarioState {
         lines: { ...lines, lines: lines.lines.map((l) => (l.id === 'l-tokyo-2' || l.id === 'l-sg-1' ? { ...l, source: { type: 'manual' } } : l)) },
         flags: id === 'params-fingerprint' ? { oddFingerprint: true } : {},
       });
+    case 'params-openvpn': {
+      const wg = lines.lines.find((l) => l.id === 'l-wg')!;
+      return ok(base, {
+        lines: {
+          ...lines,
+          lines: [...lines.lines, { ...wg, id: 'l-ovpn', name: '公司 VPN', kind: 'openvpn', server: '198.51.100.31:1194', usable: false, unusable_reason: 'missing_login' }],
+        },
+      });
+    }
     case 'params-refused':
       return ok(base, { flags: { paramsRefusedByCore: true } });
     case 'params-subscription':

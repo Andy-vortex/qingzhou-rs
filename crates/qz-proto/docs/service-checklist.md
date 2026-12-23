@@ -75,7 +75,6 @@
 3. **导入预览的暂存与过期**：qz-node 只做解析，暂存、过期和 `duplicate_of`（与 qz-store 里的线路比对）由服务实现。
 4. **诊断包导出物的登记、SHA-256 和过期**：qz-diag 写包，登记表、哈希、过期清理由服务实现。qz-diag 生成的文件名以中文开头，协议已允许（只禁止目录、空白、Windows 不允许的字符和首尾点）。
 5. **重启信息**：`Restarting` 阶段按引擎 `restart_at` / `last_core_exit_at` / `restart_attempt` 填 `restart`；重启次数用完进入 `Failed`（`restart_failed`）后照样填第几次和上次退出时间，`reconnect_at` 填空，不要编造时间。
-6. **AnyTLS**：前端列了 `anytls`，qz-node 不支持，协议已去掉。
 ## 安全要求（实现时必须满足）
 
 - 所有入站消息用 `ClientMessage::from_json` 解析（含校验）；失败用 `InboundError::to_failure()` 回复。

@@ -185,6 +185,21 @@ fn proxy(m: &Map<String, Value>, ctx: &Ctx<'_>) -> Result<ImportedNode, ImportFa
             obj.ignore(&["udp"]);
             Protocol::Trojan
         }
+        "anytls" => {
+            raw.password = read_secret(&obj, &["password"], "密码", &excerpt)?;
+            tls_fields(&obj, &mut raw, &excerpt)?;
+            if raw.security.is_none() {
+                raw.security = Some("tls".to_owned());
+            }
+            // How long idle sessions are kept for reuse: the core's own defaults are used.
+            obj.ignore(&[
+                "udp",
+                "idle-session-check-interval",
+                "idle-session-timeout",
+                "min-idle-session",
+            ]);
+            Protocol::AnyTls
+        }
         "hysteria2" | "hy2" => {
             raw.password = read_secret(&obj, &["password", "auth"], "密码", &excerpt)?;
             raw.ports = obj.text(&["ports"]).map_err(f)?;

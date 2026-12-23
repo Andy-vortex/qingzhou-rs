@@ -55,6 +55,7 @@ fn key_of(field: EditField) -> LineParamKey {
         E::LocalAddress => K::LocalAddress,
         E::Mtu => K::Mtu,
         E::Keepalive => K::Keepalive,
+        E::Username => K::Username,
     }
 }
 
@@ -83,6 +84,7 @@ fn field_of(key: LineParamKey) -> EditField {
         K::LocalAddress => E::LocalAddress,
         K::Mtu => E::Mtu,
         K::Keepalive => E::Keepalive,
+        K::Username => E::Username,
     }
 }
 
@@ -94,6 +96,8 @@ pub(crate) fn slot_name(slot: SecretSlot) -> SecretSlotName {
         SecretSlot::ObfsPassword => SecretSlotName::ObfsPassword,
         SecretSlot::PrivateKey => SecretSlotName::PrivateKey,
         SecretSlot::PreSharedKey => SecretSlotName::PreSharedKey,
+        SecretSlot::ClientKey => SecretSlotName::ClientKey,
+        SecretSlot::ControlKey => SecretSlotName::ControlKey,
     }
 }
 
@@ -105,6 +109,8 @@ fn slot_of(name: SecretSlotName) -> SecretSlot {
         SecretSlotName::ObfsPassword => SecretSlot::ObfsPassword,
         SecretSlotName::PrivateKey => SecretSlot::PrivateKey,
         SecretSlotName::PreSharedKey => SecretSlot::PreSharedKey,
+        SecretSlotName::ClientKey => SecretSlot::ClientKey,
+        SecretSlotName::ControlKey => SecretSlot::ControlKey,
     }
 }
 
@@ -150,7 +156,8 @@ impl Hub {
                 .into_iter()
                 .map(|slot| SecretSlotState {
                     slot: slot_name(slot),
-                    set: true,
+                    // Only an OpenVPN password can be missing: files do not hold it.
+                    set: !(slot == SecretSlot::Password && spec.missing_password()),
                 })
                 .collect(),
         })
@@ -261,8 +268,12 @@ impl Hub {
         // `lines_changed` below) they are registered on their own, for this call only, so that
         // the core's words about them (the error's detail) are cleaned too.
         let pending = PendingSecrets::register(&self.sanitizer, &changed);
-        self.check_changed_line(&changed, insecure_confirmed, &pending)
-            .await?;
+        // A line still waiting for the rest of its login makes no configuration to check yet; it
+        // stays unusable until it has all of it, and that change is checked.
+        if !changed.spec.missing_login() {
+            self.check_changed_line(&changed, insecure_confirmed, &pending)
+                .await?;
+        }
         let line = NewLine {
             draft: NodeDraft {
                 name: changed.name.clone(),

@@ -84,6 +84,9 @@ pub enum LineStatus {
     /// The secrets are missing ("incomplete"): import the line again, or refresh its
     /// subscription.
     MissingSecrets,
+    /// Everything stored is there, but the line asks for a user name and password the imported
+    /// file did not hold: fill them in as line parameters.
+    MissingLogin,
     /// Profile and secrets are present but do not fit together or break a rule. The text never
     /// contains secret values.
     Invalid(String),

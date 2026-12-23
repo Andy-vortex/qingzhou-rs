@@ -284,7 +284,7 @@ $userGuideText = [System.IO.File]::ReadAllText($userGuide, [System.Text.Encoding
 $guideIps = @([regex]::Matches($userGuideText, '(?<![\d.])\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?![\d.])') | ForEach-Object { $_.Value } |
     Where-Object { $_ -notmatch '^(192\.0\.2|198\.51\.100|203\.0\.113)\.' } | Sort-Object -Unique)
 if ($guideIps.Count -gt 0) { Stop-Build "使用说明里有文档保留网段以外的 IP 地址：$($guideIps -join ', ')" }
-if ($userGuideText -match '(?i)\b(ss|ssr|vmess|vless|trojan|hysteria2|hy2|tuic|wireguard)://[^\s`]{6,}') { Stop-Build '使用说明里有完整的分享链接' }
+if ($userGuideText -match '(?i)\b(ss|ssr|vmess|vless|trojan|hysteria2|hy2|tuic|anytls|wireguard)://[^\s`]{6,}') { Stop-Build '使用说明里有完整的分享链接' }
 Write-Host "  使用说明：$($Layout.UserGuide)"
 
 # 命令行自检的批处理：cmd 按控制台代码页读批处理，只用 ASCII 才在任何代码页下都读得一样；换行必须是 CRLF。

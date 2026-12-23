@@ -98,6 +98,7 @@ pub(crate) fn format(f: qz_node::SourceFormat) -> ImportFormat {
         qz_node::SourceFormat::Sip008Json => ImportFormat::Sip008Json,
         qz_node::SourceFormat::ClashYaml => ImportFormat::ClashYaml,
         qz_node::SourceFormat::WireGuardConf => ImportFormat::WireguardConf,
+        qz_node::SourceFormat::OpenVpnConf => ImportFormat::OpenvpnConf,
     }
 }
 
@@ -131,6 +132,8 @@ fn warning_code(c: NoticeCode) -> Option<ImportWarningCode> {
         NoticeCode::PrivateServer => ImportWarningCode::PrivateServer,
         NoticeCode::CertificateUnchecked => ImportWarningCode::InsecureTls,
         NoticeCode::PinNotConvertible => ImportWarningCode::PinNotConvertible,
+        NoticeCode::LoginMissing => ImportWarningCode::LoginMissing,
+        NoticeCode::ServerRoleUnchecked => ImportWarningCode::ServerRoleUnchecked,
         _ => return None,
     })
 }
@@ -141,7 +144,11 @@ pub(crate) fn duplicate_of(store: &Store, draft: &NodeDraft) -> Option<NodeId> {
     let key = draft.spec.dedup_key();
     store.find_by_dedup_key(&key).into_iter().find(|id| {
         match store.node(id) {
-            Ok(node) => node.spec.same_credentials(&draft.spec),
+            Ok(mut node) => {
+                // A stored line still waiting for its login is the line this one completes.
+                node.spec.fill_login_from(&draft.spec);
+                node.spec.same_credentials(&draft.spec)
+            }
             // The stored line lost its secrets: the same line when every other parameter is equal
             // (confirming then gives the secrets back to that line, keeping what refers to it).
             Err(_) => store.line(id).is_some_and(|view| {
@@ -150,6 +157,24 @@ pub(crate) fn duplicate_of(store: &Store, draft: &NodeDraft) -> Option<NodeId> {
             }),
         }
     })
+}
+
+/// An OpenVPN file does not hold the login. When the same file is imported again, the login filled
+/// in on the stored line is kept instead of asked for once more (or lost). Returns whether it was.
+fn keep_login(store: &Store, draft: &mut NodeDraft) -> bool {
+    if !draft.spec.missing_login() {
+        return false;
+    }
+    for id in store.find_by_dedup_key(&draft.spec.dedup_key()) {
+        let Ok(node) = store.node(&id) else { continue };
+        let mut filled = draft.spec.clone();
+        filled.fill_login_from(&node.spec);
+        if !filled.missing_login() && filled.same_credentials(&node.spec) {
+            draft.spec = filled;
+            return true;
+        }
+    }
+    false
 }
 
 /// Turns an import report into held entries and their protocol view.
@@ -178,12 +203,16 @@ pub(crate) fn entries(
         match entry {
             ImportEntry::Node(node) => {
                 let node = *node;
-                let draft = node.draft;
+                let mut draft = node.draft;
+                let login_kept = keep_login(store, &mut draft);
                 let name = Some(one_line(draft.name.as_str(), MAX_NAME_CHARS, "未命名线路"));
                 let insecure = draft.spec.skips_certificate_check();
                 let dup = duplicate_of(store, &draft);
                 let mut warnings: Vec<ImportWarning> = Vec::new();
                 for n in &node.notices {
+                    if login_kept && n.code == NoticeCode::LoginMissing {
+                        continue;
+                    }
                     if warnings.len() >= MAX_IMPORT_WARNINGS {
                         break;
                     }

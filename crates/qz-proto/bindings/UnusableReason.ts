@@ -3,4 +3,4 @@
 /**
  * Why a line cannot be used right now.
  */
-export type UnusableReason = "missing_secret" | "invalid_parameters";
+export type UnusableReason = "missing_secret" | "missing_login" | "invalid_parameters";

@@ -470,7 +470,13 @@ impl Hub {
         let id = node_id(line)?;
         match self.line_ready(&id) {
             None => return Err(err(ErrorCode::NotFound)),
-            Some(false) => return Err(err_msg(ErrorCode::InvalidArgument, text::LINE_UNUSABLE)),
+            Some(false) => {
+                let why = self
+                    .store
+                    .line(&id)
+                    .map_or(text::LINE_UNUSABLE, |v| text::line_unusable(&v.status));
+                return Err(err_msg(ErrorCode::InvalidArgument, why));
+            }
             Some(true) => {}
         }
         let stage = self.stage();

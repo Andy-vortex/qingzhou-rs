@@ -3,4 +3,4 @@
 /**
  * Which secret of a line.
  */
-export type SecretSlotName = "password" | "uuid" | "shadowtls_password" | "obfs_password" | "private_key" | "pre_shared_key";
+export type SecretSlotName = "password" | "uuid" | "shadowtls_password" | "obfs_password" | "private_key" | "pre_shared_key" | "client_key" | "control_key";

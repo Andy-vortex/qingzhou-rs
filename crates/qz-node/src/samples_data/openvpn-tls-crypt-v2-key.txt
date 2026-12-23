@@ -1,0 +1,14 @@
+-----BEGIN OpenVPN tls-crypt-v2 client key-----
+Sf3Aa/l3qv1TQtO+ziW+SwRBrb+e+L//pwRC5ZKLG8kOO2T5QJkT9kzIF7v4V+74
+UwEo/x7LUe+WbnsXqB3qZO6de5mthLw+1NLLMGLo6BhdXqf9myQBnBm4XGgMoBVM
+D8eJw2TK34aUmE/L17j/9iCQwAHpxAbVXZIQszAaVeWI6AGTmTE3YYJ5b2hWdWYy
+XfF1aj5kDZ397+0UWQwSXJgLv/DOac7ydpqrQNmvhsygBjJ7RcL/o+pPGxSSOxYI
+LpE08SElu2HsUJzut7gI7tA4aZiQUYFk4mHxfIfhWs9UYK6ko155thAo6Wocf9pz
+m9iToffVenmdwvzl2w4oP/K39G4rjud2PtuNpsrBXN3UkHNswfaDooB4OUIz+5Bt
+VlN3NoenV/7LlJU6CCkInceitq/VaxibxPVFi9FgMpuU8vVEI56d4+elkTcvQOb0
+NqRFmt21KxS/Ch6JIhHSB8SehhHhAfucswTqJ1OZOEX6igONDo/KoDoBOaG+80Fy
+ssZcv/WwqPh3N/tPKlKTNzz1NkxZFeadnxPChH7vJSyT7+c3AlfiB3dWWL4LiDJS
+SeuJFM+XpZTWdjKSCmLpxjOfoOlt2MA3RLlqXeCrlCzCvFbimf7q380URoxK5sp4
+4DwwOBeVweY9lLGX2clkUk68e8RbcLEHzs9XvtzNBC/9TsWdmL+VEIp//N26Q/xp
+zi5V3sc7p5RwFaNQtld8lNR1ImXC8HINYAEr
+-----END OpenVPN tls-crypt-v2 client key-----

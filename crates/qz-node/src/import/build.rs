@@ -8,14 +8,19 @@ use crate::host::{Host, parse_host};
 use crate::import::{Ctx, FailureKind, ImportFailure, ImportedNode, InsecurePolicy};
 use crate::limits::{MAX_LIST_ITEMS, MAX_NOTICES_PER_NODE, MAX_PORT_RANGES};
 use crate::model::{
-    Alpn, CertVerify, DisplayName, Fingerprint, HeaderName, HttpPath, Hy2Obfs, Hysteria2Spec,
-    IpPrefix, NodeDraft, NodeSource, NodeSpec, ObfsKind, PemCertificate, Port, PortHopping,
-    PortRange, Protocol, RealityOptions, RealityPublicKey, Security, ServerEndpoint, ServiceName,
-    ShadowTlsSpec, ShadowsocksSpec, ShortId, SpkiPin, SsMethod, TlsOptions, Transport, TrojanSpec,
-    TuicCongestion, TuicSpec, TuicUdpRelay, UserId, VlessFlow, VlessSpec, VmessSecurity, VmessSpec,
-    WgPublicKey, WireGuardSpec, WsEarlyData,
+    Alpn, AnyTlsSpec, CertVerify, DisplayName, Fingerprint, HeaderName, HttpPath, Hy2Obfs,
+    Hysteria2Spec, IpPrefix, NodeDraft, NodeSource, NodeSpec, ObfsKind, PemCertificate, Port,
+    PortHopping, PortRange, Protocol, RealityOptions, RealityPublicKey, Security, ServerEndpoint,
+    ServiceName, ShadowTlsSpec, ShadowsocksSpec, ShortId, SpkiPin, SsMethod, TlsOptions, Transport,
+    TrojanSpec, TuicCongestion, TuicSpec, TuicUdpRelay, UserId, VlessFlow, VlessSpec,
+    VmessSecurity, VmessSpec, WgPublicKey, WireGuardSpec, WsEarlyData,
 };
 use crate::notice::{Notice, NoticeCode};
+use crate::openvpn::{
+    ControlWrapKind, KeyDirection, OpenVpnCipher, OpenVpnClientCertificate, OpenVpnCompression,
+    OpenVpnControlWrap, OpenVpnDigest, OpenVpnLogin, OpenVpnNameCheck, OpenVpnNetwork,
+    OpenVpnServerName, OpenVpnSpec,
+};
 use crate::secret::{Secret, keeping_secrets_verbatim, normalize_input};
 use crate::text::{clean_name, short_name, short_text};
 
@@ -90,9 +95,38 @@ pub(crate) struct Raw {
     pub stls_server_name: Option<String>,
     pub stls_version: Option<String>,
     pub stls_fingerprint: Option<String>,
+    /// OpenVPN fields (the transport is `network`, the password `password`).
+    pub openvpn: Option<Box<RawOpenVpn>>,
     pub notices: Vec<Notice>,
     /// Redacted summary of the source entry.
     pub excerpt: String,
+}
+
+/// OpenVPN fields as text. Keys are already packed into one line.
+#[derive(Default)]
+pub(crate) struct RawOpenVpn {
+    /// The server asks for a user name and password.
+    pub login: bool,
+    pub username: Option<String>,
+    pub ca: Option<String>,
+    pub client_certificate: Option<String>,
+    pub client_key: Option<Secret>,
+    /// `tls_auth`, `tls_crypt` or `tls_crypt_v2`.
+    pub control_kind: Option<String>,
+    pub control_key: Option<Secret>,
+    /// `0`, `1`, `server` or `client`.
+    pub control_direction: Option<String>,
+    pub server_name: Option<String>,
+    /// `subject` (when absent), `name` or `name-prefix`.
+    pub server_name_check: Option<String>,
+    pub require_server_role: bool,
+    /// Separated by `:`.
+    pub data_ciphers: Option<String>,
+    pub cipher: Option<String>,
+    pub fallback_cipher: Option<String>,
+    pub auth: Option<String>,
+    /// A `comp-lzo …` or `compress …` directive.
+    pub compression: Option<String>,
 }
 
 pub(crate) fn failure(
@@ -670,6 +704,239 @@ impl Builder<'_> {
             .ok_or_else(|| self.fail(FailureKind::MissingField, "没有写密码。"))
     }
 
+    fn openvpn(
+        &mut self,
+        raw: &mut Raw,
+        server: &ServerEndpoint,
+    ) -> Result<OpenVpnSpec<crate::model::Full>, ImportFailure> {
+        let invalid = FailureKind::InvalidField;
+        let mut o = raw.openvpn.take().map(|b| *b).unwrap_or_default();
+        let network = match nonempty(raw.network.take())
+            .map(|n| n.to_ascii_lowercase())
+            .as_deref()
+        {
+            None | Some("udp" | "udp4" | "udp6") => OpenVpnNetwork::Udp,
+            Some("tcp" | "tcp4" | "tcp6" | "tcp-client" | "tcp4-client" | "tcp6-client") => {
+                OpenVpnNetwork::Tcp
+            }
+            Some(other) => {
+                return Err(self.fail(
+                    FailureKind::UnsupportedFeature,
+                    format!(
+                        "OpenVPN 的传输方式只能是 udp 或 tcp，不支持“{}”。",
+                        short_name(other)
+                    ),
+                ));
+            }
+        };
+        let certificate = |b: &Self, pem: &str, what: &str| {
+            PemCertificate::parse(pem).map_err(|e| b.fail(invalid, format!("{what}：{}", e.0)))
+        };
+        let ca = nonempty(o.ca.take()).ok_or_else(|| {
+            self.fail(
+                FailureKind::MissingField,
+                "OpenVPN 配置里没有 CA 证书（ca），没法确认服务器是不是真的。",
+            )
+        })?;
+        let ca = certificate(self, &ca, "CA 证书")?;
+        let client = match (nonempty(o.client_certificate.take()), o.client_key.take()) {
+            (None, None) => None,
+            (Some(c), Some(key)) => Some(OpenVpnClientCertificate {
+                certificate: certificate(self, &c, "客户端证书")?,
+                key,
+            }),
+            _ => {
+                return Err(self.fail(
+                    FailureKind::MissingField,
+                    "客户端证书（cert）和它的私钥（key）要一起有，这里只有一个。",
+                ));
+            }
+        };
+        let control = match (nonempty(o.control_kind.take()), o.control_key.take()) {
+            (None, None) => None,
+            (Some(kind), Some(key)) => {
+                let kind = ControlWrapKind::parse(&kind).ok_or_else(|| {
+                    self.fail(
+                        FailureKind::UnsupportedFeature,
+                        format!("轻舟不认识控制通道保护方式“{}”。", short_name(&kind)),
+                    )
+                })?;
+                let direction = match nonempty(o.control_direction.take()).as_deref() {
+                    None => None,
+                    Some("0") => Some(KeyDirection::Server),
+                    Some("1") => Some(KeyDirection::Client),
+                    Some(d) => Some(KeyDirection::parse(d).ok_or_else(|| {
+                        self.fail(invalid, "密钥方向（key-direction）要是 0 或 1。")
+                    })?),
+                };
+                Some(OpenVpnControlWrap {
+                    kind,
+                    direction,
+                    key,
+                })
+            }
+            _ => {
+                return Err(self.fail(
+                    FailureKind::MissingField,
+                    "控制通道保护要同时有方式和密钥，这里只有一个。",
+                ));
+            }
+        };
+        let username = nonempty(o.username.take());
+        let password = raw.password.take();
+        let login = (o.login || username.is_some() || password.is_some()).then(|| OpenVpnLogin {
+            username: username.unwrap_or_default(),
+            password,
+        });
+        if login
+            .as_ref()
+            .is_some_and(|l| l.username.is_empty() || l.password.is_none())
+        {
+            self.note(Notice::field(
+                NoticeCode::LoginMissing,
+                "auth-user-pass",
+                "这条线路要用账号密码登录，配置里没有写全；请在线路参数里填好再连接。",
+            ));
+        }
+        let server_name = match nonempty(o.server_name.take()) {
+            None => None,
+            Some(value) => {
+                let check = match nonempty(o.server_name_check.take()) {
+                    None => OpenVpnNameCheck::Subject,
+                    Some(c) => OpenVpnNameCheck::parse(&c).ok_or_else(|| {
+                        self.fail(
+                            FailureKind::UnsupportedFeature,
+                            format!(
+                                "轻舟不认识“verify-x509-name”的核对方式“{}”。",
+                                short_name(&c)
+                            ),
+                        )
+                    })?,
+                };
+                Some(OpenVpnServerName { value, check })
+            }
+        };
+        if !o.require_server_role && server_name.is_none() {
+            self.note(Notice::new(
+                NoticeCode::ServerRoleUnchecked,
+                "配置里没有要求核对服务器证书的用途（remote-cert-tls server），持有同一服务方客户端证书的人有可能冒充服务器。",
+            ));
+        }
+        let (ciphers, fallback_cipher) = self.openvpn_ciphers(&mut o)?;
+        let auth = match nonempty(o.auth.take()) {
+            None => OpenVpnDigest::Sha1,
+            Some(a) => OpenVpnDigest::parse(&a.replace("SHA-", "SHA").replace("sha-", "sha"))
+                .ok_or_else(|| {
+                    self.fail(
+                        FailureKind::UnsupportedFeature,
+                        format!(
+                            "轻舟不支持 OpenVPN 的校验算法“{}”，可以用的有 SHA1、SHA224、SHA256、SHA384、SHA512。",
+                            short_name(&a)
+                        ),
+                    )
+                })?,
+        };
+        let compression = match nonempty(o.compression.take()).as_deref() {
+            None | Some("compress migrate") => None,
+            Some("comp-lzo no") => Some(OpenVpnCompression::LzoStub),
+            Some("comp-lzo" | "comp-lzo yes" | "comp-lzo adaptive" | "compress lzo") => {
+                Some(OpenVpnCompression::Lzo)
+            }
+            Some("compress" | "compress stub") => Some(OpenVpnCompression::Stub),
+            Some("compress stub-v2") => Some(OpenVpnCompression::StubV2),
+            Some("compress lz4") => Some(OpenVpnCompression::Lz4),
+            Some("compress lz4-v2") => Some(OpenVpnCompression::Lz4V2),
+            Some(other) => {
+                return Err(self.fail(
+                    FailureKind::UnsupportedFeature,
+                    format!("轻舟不支持 OpenVPN 的压缩设置“{}”。", short_name(other)),
+                ));
+            }
+        };
+        Ok(OpenVpnSpec {
+            server: server.clone(),
+            network,
+            login,
+            ca,
+            client,
+            control,
+            server_name,
+            require_server_role: o.require_server_role,
+            ciphers,
+            fallback_cipher,
+            auth,
+            compression,
+        })
+    }
+
+    /// The ciphers to offer. As OpenVPN 2.6 does, the modern ones are offered even when a file
+    /// names only an old `cipher`; that one is added and used with servers that do not negotiate.
+    fn openvpn_ciphers(
+        &mut self,
+        o: &mut RawOpenVpn,
+    ) -> Result<(Vec<OpenVpnCipher>, Option<OpenVpnCipher>), ImportFailure> {
+        let refuse = |b: &Self, c: &str| {
+            b.fail(
+                FailureKind::UnsupportedFeature,
+                format!(
+                    "OpenVPN 加密方式“{}”已经不安全或轻舟不支持，请让服务方改用 AES-GCM、AES-CBC 或 CHACHA20-POLY1305。",
+                    short_name(c)
+                ),
+            )
+        };
+        let mut offered: Vec<OpenVpnCipher> = Vec::new();
+        let mut skipped: Option<String> = None;
+        if let Some(list) = nonempty(o.data_ciphers.take()) {
+            for item in list.split(':').map(str::trim).filter(|s| !s.is_empty()) {
+                let name = item.trim_start_matches('?');
+                if name.eq_ignore_ascii_case("DEFAULT") {
+                    offered.extend(OpenVpnCipher::DEFAULTS);
+                } else if let Some(c) = OpenVpnCipher::parse(name) {
+                    offered.push(c);
+                } else if skipped.is_none() {
+                    skipped = Some(name.to_owned());
+                }
+            }
+            if offered.is_empty() {
+                return Err(refuse(self, skipped.as_deref().unwrap_or(&list)));
+            }
+        } else {
+            offered.extend(OpenVpnCipher::DEFAULTS);
+        }
+        // `cipher` alone is also what OpenVPN before 2.4 used without negotiating.
+        let fallback = match nonempty(o.fallback_cipher.take()).or(nonempty(o.cipher.take())) {
+            None => None,
+            Some(name) => match OpenVpnCipher::parse(&name) {
+                Some(c) => {
+                    offered.push(c);
+                    Some(c)
+                }
+                // Servers since 2.4 negotiate a modern cipher whatever the file names here.
+                None => {
+                    skipped.get_or_insert(name);
+                    None
+                }
+            },
+        };
+        if let Some(name) = skipped {
+            self.note(Notice::field(
+                NoticeCode::ValueReplaced,
+                "cipher",
+                format!(
+                    "加密方式“{}”已经不安全或轻舟不支持，没有带进来；服务器只支持它的话会连不上。",
+                    short_name(&name)
+                ),
+            ));
+        }
+        let mut unique: Vec<OpenVpnCipher> = Vec::new();
+        for c in offered {
+            if !unique.contains(&c) {
+                unique.push(c);
+            }
+        }
+        Ok((unique, fallback))
+    }
+
     fn ss_method(&self, method: Option<String>) -> Result<SsMethod, ImportFailure> {
         let m = nonempty(method)
             .ok_or_else(|| self.fail(FailureKind::MissingField, "没有写加密方式。"))?;
@@ -959,6 +1226,33 @@ pub(crate) fn finish(
                 transport,
             })
         }
+        Protocol::AnyTls => {
+            let password = b.password(&mut raw)?;
+            match nonempty(raw.security.take())
+                .map(|s| s.to_ascii_lowercase())
+                .as_deref()
+            {
+                None | Some("tls") | Some("true") => {}
+                Some(other) => {
+                    return Err(b.fail(
+                        FailureKind::UnsupportedFeature,
+                        format!("AnyTLS 只能用 TLS，轻舟不支持“{}”。", short_name(other)),
+                    ));
+                }
+            }
+            let tls = b.tls(&mut raw, true, default_sni.as_ref())?;
+            if b.transport(&mut raw)?.is_some() {
+                return Err(b.fail(
+                    FailureKind::UnsupportedFeature,
+                    "AnyTLS 只能直接连接，不能再套 WebSocket、gRPC 等传输方式。",
+                ));
+            }
+            NodeSpec::AnyTls(AnyTlsSpec {
+                server: server.clone(),
+                password,
+                tls,
+            })
+        }
         Protocol::Hysteria2 => {
             let password = b.password(&mut raw)?;
             let hopping = match nonempty(raw.ports.take()) {
@@ -1198,6 +1492,7 @@ pub(crate) fn finish(
                 reserved,
             })
         }
+        Protocol::OpenVpn => NodeSpec::OpenVpn(Box::new(b.openvpn(&mut raw, &server)?)),
     };
     spec.check()
         .map_err(|e| b.fail(FailureKind::InvalidField, e.message))?;

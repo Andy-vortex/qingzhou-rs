@@ -1,5 +1,5 @@
 //! Share links: `ss://` (SIP002 and the older all-base64 form), `vmess://` (v2rayN base64 JSON, and
-//! the URI form), `vless://`, `trojan://`, `hysteria2://` / `hy2://`, `tuic://`, `wireguard://` /
+//! the URI form), `vless://`, `trojan://`, `anytls://`, `hysteria2://` / `hy2://`, `tuic://`, `wireguard://` /
 //! `wg://`.
 
 use serde_json::Value;
@@ -71,6 +71,7 @@ fn parse_line(line: &str, ctx: &Ctx<'_>) -> Result<ImportedNode, ImportFailure> 
         "vmess" => vmess(line, ctx),
         "vless" => standard(line, Protocol::Vless, ctx),
         "trojan" => standard(line, Protocol::Trojan, ctx),
+        "anytls" => standard(line, Protocol::AnyTls, ctx),
         "hysteria2" | "hy2" => hysteria2(line, ctx),
         "tuic" => tuic(line, ctx),
         "wireguard" | "wg" => wireguard(line, ctx),
@@ -94,8 +95,7 @@ fn unsupported_scheme_message(scheme: &str) -> String {
         "hysteria2+realm" | "hysteria2+realm+http" => {
             "轻舟不支持 Hysteria2 的 Realm 模式（经第三方会合服务打洞）。".to_owned()
         }
-        "anytls" | "naive+https" | "naive" | "snell" | "socks" | "socks5" | "ssh" | "juicity"
-        | "mieru" => {
+        "naive+https" | "naive" | "snell" | "socks" | "socks5" | "ssh" | "juicity" | "mieru" => {
             format!("轻舟暂不支持“{}”协议。", short_name(scheme))
         }
         _ => format!("轻舟不认识“{}://”这种链接。", short_name(scheme)),
@@ -219,8 +219,12 @@ fn standard(line: &str, protocol: Protocol, ctx: &Ctx<'_>) -> Result<ImportedNod
     }
     tls_params(&mut link, &mut raw);
     transport_params(&mut link, &mut raw);
-    if protocol == Protocol::Trojan && raw.security.is_none() {
+    if matches!(protocol, Protocol::Trojan | Protocol::AnyTls) && raw.security.is_none() {
         raw.security = Some("tls".to_owned());
+    }
+    // The AnyTLS link format makes the port optional.
+    if protocol == Protocol::AnyTls && raw.port.is_none() {
+        raw.port = Some("443".to_owned());
     }
     leftovers(&mut link, &mut raw);
     finish(protocol, raw, ctx)

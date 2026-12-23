@@ -11,6 +11,7 @@ import { MAX_PREVIEW_ENTRIES } from '@proto';
 const SCHEMES: Record<string, LineKind> = {
   ss: 'shadowsocks',
   trojan: 'trojan',
+  anytls: 'anytls',
   vless: 'vless',
   vmess: 'vmess',
   hysteria2: 'hysteria2',
@@ -21,7 +22,7 @@ const SCHEMES: Record<string, LineKind> = {
   shadowtls: 'shadowtls',
 };
 
-const UNSUPPORTED = new Set(['ssr', 'naive+https', 'naive+quic', 'socks', 'socks5', 'http', 'https', 'hysteria', 'snell', 'anytls']);
+const UNSUPPORTED = new Set(['ssr', 'naive+https', 'naive+quic', 'socks', 'socks5', 'http', 'https', 'hysteria', 'snell']);
 
 /**
  * The service's own sentences for rejections (crates/qz-node/src: links.rs, address.rs,
@@ -31,7 +32,7 @@ const UNSUPPORTED = new Set(['ssr', 'naive+https', 'naive+quic', 'socks', 'socks
 export const REJECT_TEXTS = {
   notLink: '这一行不是分享链接。',
   unrecognised:
-    '认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件。',
+    '认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件、OpenVPN 配置文件（.ovpn）。',
   notText: '内容不是 UTF-8 文本（可能是二进制文件或别的编码）。',
   subscription: '这是订阅地址，请在“订阅”里添加，轻舟会下载里面的内容再导入。',
   badServer: '链接的服务器部分写得不对。',
@@ -245,6 +246,17 @@ function recognizeWireGuardConf(text: string, fileName: string | null): PreviewE
     : entry(0, { name, kind: 'wireguard', detected: 'conf', server: endpoint });
 }
 
+function recognizeOpenVpnConf(text: string, fileName: string | null): PreviewEntry {
+  const remote = /^\s*remote\s+(\S+)(?:\s+(\d+))?/im.exec(text);
+  const name = fileName ? cleanName(fileName.replace(/\.[^.]+$/, '')) || null : null;
+  if (!remote?.[1]) return entry(0, { name, kind: 'openvpn', detected: 'ovpn', rejection: rejection('missing_field') });
+  const server = `${remote[1]}:${remote[2] ?? '1194'}`;
+  if (serverRefused(remote[1])) return entry(0, { name, kind: 'openvpn', detected: 'ovpn', server, rejection: rejection('server_rejected') });
+  // A bare `auth-user-pass` asks for a login the file does not hold.
+  const asks = /^\s*auth-user-pass\s*$/im.test(text) && !/<auth-user-pass>/i.test(text);
+  return entry(0, { name, kind: 'openvpn', detected: 'ovpn', server, warnings: asks ? [{ code: 'login_missing', note: null }] : [] });
+}
+
 function recognizeSingBoxJson(text: string): Recognized {
   try {
     const obj = JSON.parse(text) as { outbounds?: unknown; endpoints?: unknown };
@@ -284,6 +296,9 @@ export function recognize(text: string, fileName: string | null = null, wrapped 
   if (/^https?:\/\/\S+$/i.test(trimmed)) return { ...none, subscriptionUrl: trimmed };
   if (/^\s*\[Interface\]/im.test(trimmed)) {
     return { ...none, entries: [recognizeWireGuardConf(trimmed, fileName)], format: 'wireguard_conf' };
+  }
+  if (/^\s*client\s*$/im.test(trimmed) && /^\s*remote\s+\S/im.test(trimmed)) {
+    return { ...none, entries: [recognizeOpenVpnConf(trimmed, fileName)], format: 'openvpn_conf' };
   }
   if (!trimmed.includes('://')) {
     const decoded = decodeBase64(trimmed);

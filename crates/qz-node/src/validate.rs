@@ -11,7 +11,9 @@ use serde_json::{Map, Value};
 
 use crate::generate::{GeneratedNode, MAX_TAG_LEN, SHADOWTLS_LAYER_SUFFIX};
 use crate::host::Host;
-use crate::limits::{MAX_FIELD_BYTES, MAX_LIST_ITEMS, MAX_PORT_RANGES};
+use crate::limits::{
+    MAX_FIELD_BYTES, MAX_LIST_ITEMS, MAX_OPENVPN_CIPHERS, MAX_OPENVPN_KEY_BYTES, MAX_PORT_RANGES,
+};
 use crate::model::{
     Alpn, Fingerprint, HeaderName, HttpPath, IpPrefix, PemCertificate, RealityPublicKey,
     ServiceName, ShortId, SpkiPin, SsMethod, UserId, WgPublicKey, is_tag_like,
@@ -196,7 +198,7 @@ fn utls(c: &Ck<'_>) -> R {
     c.check("fingerprint", fingerprint_ok)
 }
 
-/// TLS object of vmess / vless / trojan / hysteria2 / tuic.
+/// TLS object of vmess / vless / trojan / anytls / hysteria2 / tuic.
 fn tls(c: &Ck<'_>, allow_utls: bool, allow_reality: bool) -> R {
     c.is_true("enabled")?;
     if c.get("reality").is_some() {
@@ -468,6 +470,15 @@ pub fn validate_outbound(value: &Value) -> R {
             }
             Ok(())
         }
+        "anytls" => {
+            c.keys(
+                &["type", "tag", "server", "server_port", "password", "tls"],
+                &[],
+            )?;
+            server(&c)?;
+            c.check("password", secret_ok)?;
+            tls(&c.child("tls")?, true, false)
+        }
         "hysteria2" => {
             if c.get("server_ports").is_some() {
                 c.keys(
@@ -574,8 +585,176 @@ pub fn validate_outbound(value: &Value) -> R {
             }
             Ok(())
         }
+        "openvpn-client" => openvpn(&c),
         _ => Err(err("type", "不是本模块会生成的类型")),
     }
+}
+
+/// One PEM block with one of `labels`, its body in lines of `ok` characters.
+fn block_ok(s: &str, labels: &[&str], ok: impl Fn(u8) -> bool) -> bool {
+    let lines: Vec<&str> = s.split('\n').collect();
+    let [first, body @ .., last] = lines.as_slice() else {
+        return false;
+    };
+    // Packed keys lose their line breaks and gain them again here.
+    s.len() <= MAX_OPENVPN_KEY_BYTES + MAX_OPENVPN_KEY_BYTES / 8
+        && labels.iter().any(|l| {
+            *first == format!("-----BEGIN {l}-----") && *last == format!("-----END {l}-----")
+        })
+        && !body.is_empty()
+        && body
+            .iter()
+            .all(|l| (1..=64).contains(&l.len()) && l.bytes().all(&ok))
+}
+
+fn base64_char(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'=')
+}
+
+fn private_key_ok(s: &str) -> bool {
+    block_ok(
+        s,
+        &["PRIVATE KEY", "RSA PRIVATE KEY", "EC PRIVATE KEY"],
+        base64_char,
+    )
+}
+
+fn static_key_ok(s: &str) -> bool {
+    block_ok(
+        s,
+        &["OpenVPN Static key V1"],
+        |b| matches!(b, b'0'..=b'9' | b'a'..=b'f'),
+    ) && s.lines().count() == 18
+}
+
+fn cipher_ok(s: &str) -> bool {
+    matches!(
+        s,
+        "AES-256-GCM"
+            | "AES-192-GCM"
+            | "AES-128-GCM"
+            | "CHACHA20-POLY1305"
+            | "AES-256-CBC"
+            | "AES-192-CBC"
+            | "AES-128-CBC"
+    )
+}
+
+/// The two keys are both present or both absent.
+fn together(c: &Ck<'_>, a: &str, b: &str) -> Result<bool, ShapeError> {
+    match (c.get(a).is_some(), c.get(b).is_some()) {
+        (true, true) => Ok(true),
+        (false, false) => Ok(false),
+        (true, false) => Err(err(&c.p(b), "缺少必需字段")),
+        (false, true) => Err(err(&c.p(a), "缺少必需字段")),
+    }
+}
+
+fn openvpn(c: &Ck<'_>) -> R {
+    c.keys(
+        &[
+            "type",
+            "tag",
+            "server",
+            "server_port",
+            "network",
+            "tls",
+            "data_ciphers",
+            "auth",
+            "route_no_pull",
+            "system",
+        ],
+        &[
+            "username",
+            "password",
+            "data_ciphers_fallback",
+            "compression",
+            "compression_lzo",
+        ],
+    )?;
+    server(c)?;
+    c.one_of("network", &["udp", "tcp"])?;
+    let login = together(c, "username", "password")?;
+    if login {
+        c.check("username", |s| secret_ok(s) && s.len() <= 256)?;
+        c.check("password", secret_ok)?;
+    }
+    c.str_list("data_ciphers", 1, MAX_OPENVPN_CIPHERS, cipher_ok)?;
+    if c.get("data_ciphers_fallback").is_some() {
+        c.check("data_ciphers_fallback", cipher_ok)?;
+    }
+    c.one_of("auth", &["SHA1", "SHA224", "SHA256", "SHA384", "SHA512"])?;
+    match (c.get("compression"), c.get("compression_lzo")) {
+        (None, None) => {}
+        (Some(_), None) => c.one_of("compression", &["stub", "stub-v2", "lz4", "lz4-v2"])?,
+        (None, Some(_)) => c.one_of("compression_lzo", &["no", "asym"])?,
+        (Some(_), Some(_)) => return Err(err("compression", "压缩方式只能有一种")),
+    }
+    c.is_true("route_no_pull")?;
+    if c.get("system") != Some(&Value::Bool(false)) {
+        return Err(err("system", "必须为 false"));
+    }
+    let t = c.child("tls")?;
+    t.keys(
+        &["certificate", "remote_certificate_tls"],
+        &[
+            "client_certificate",
+            "client_key",
+            "server_name",
+            "server_name_type",
+            "control_wrap",
+        ],
+    )?;
+    let pem_ok = |s: &str| PemCertificate::try_from(s.to_owned()).is_ok();
+    t.str_list("certificate", 1, 1, pem_ok)?;
+    t.one_of("remote_certificate_tls", &["server", "none"])?;
+    if together(&t, "client_certificate", "client_key")? {
+        t.str_list("client_certificate", 1, 1, pem_ok)?;
+        t.str_list("client_key", 1, 1, private_key_ok)?;
+    } else if !login {
+        return Err(err(
+            "tls.client_certificate",
+            "没有账号密码时必须有客户端证书",
+        ));
+    }
+    if together(&t, "server_name", "server_name_type")? {
+        t.check("server_name", |s| secret_ok(s) && s.len() <= 256)?;
+        t.one_of("server_name_type", &["subject", "name", "name-prefix"])?;
+    }
+    if t.get("control_wrap").is_some() {
+        let w = t.child("control_wrap")?;
+        w.keys(&["type", "key"], &["direction"])?;
+        match w.str("type")? {
+            "tls_auth" => {
+                if w.get("direction").is_some() {
+                    w.one_of("direction", &["server", "client"])?;
+                }
+                w.str_list("key", 1, 1, static_key_ok)?;
+            }
+            kind @ ("tls_crypt" | "tls_crypt_v2") => {
+                if w.get("direction").is_some() {
+                    return Err(err(&w.p("direction"), "只有 tls_auth 能有方向"));
+                }
+                if kind == "tls_crypt" {
+                    w.str_list("key", 1, 1, static_key_ok)?;
+                } else {
+                    w.str_list("key", 1, 1, |s| {
+                        block_ok(s, &["OpenVPN tls-crypt-v2 client key"], base64_char)
+                    })?;
+                }
+            }
+            _ => return Err(err(&w.p("type"), "取值不在允许范围内")),
+        }
+    }
+    Ok(())
+}
+
+/// Types that go into `endpoints` instead of `outbounds`.
+fn is_endpoint(v: &Value) -> bool {
+    matches!(
+        v.get("type").and_then(Value::as_str),
+        Some("wireguard" | "openvpn-client")
+    )
 }
 
 /// A 32-byte key in canonical standard base64 (private and pre-shared keys are not public, but
@@ -584,20 +763,20 @@ fn key32_ok_any(s: &str) -> bool {
     key32_ok(s)
 }
 
-/// Checks a whole [`GeneratedNode`]: every object passes [`validate_outbound`], WireGuard is only
-/// in `endpoints` and everything else only in `outbounds`, and a ShadowTLS node is exactly its
+/// Checks a whole [`GeneratedNode`]: every object passes [`validate_outbound`], WireGuard and
+/// OpenVPN are only in `endpoints` and everything else only in `outbounds`, and a ShadowTLS node is exactly its
 /// Shadowsocks outbound followed by the layer it dials.
 pub fn validate_generated(g: &GeneratedNode) -> R {
     for v in &g.outbounds {
         validate_outbound(v)?;
-        if v.get("type").and_then(Value::as_str) == Some("wireguard") {
-            return Err(err("outbounds", "WireGuard 只能在 endpoints 里"));
+        if is_endpoint(v) {
+            return Err(err("outbounds", "WireGuard 和 OpenVPN 只能在 endpoints 里"));
         }
     }
     for v in &g.endpoints {
         validate_outbound(v)?;
-        if v.get("type").and_then(Value::as_str) != Some("wireguard") {
-            return Err(err("endpoints", "endpoints 里只能有 WireGuard"));
+        if !is_endpoint(v) {
+            return Err(err("endpoints", "endpoints 里只能有 WireGuard 和 OpenVPN"));
         }
     }
     match (g.outbounds.as_slice(), g.endpoints.as_slice()) {

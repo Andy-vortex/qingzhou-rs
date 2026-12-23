@@ -20,6 +20,13 @@ pub const MAX_FIELD_BYTES: usize = 1024;
 /// Longest inline PEM certificate.
 pub const MAX_PEM_BYTES: usize = 16 * 1024;
 
+/// Longest OpenVPN private key or control-channel key, packed into one line (an RSA-4096 key is about
+/// 3.2 KB).
+pub const MAX_OPENVPN_KEY_BYTES: usize = 4 * 1024;
+
+/// Most data ciphers offered to an OpenVPN server.
+pub const MAX_OPENVPN_CIPHERS: usize = 8;
+
 /// Longest display name kept after cleaning, in characters.
 pub const MAX_NAME_CHARS: usize = 64;
 

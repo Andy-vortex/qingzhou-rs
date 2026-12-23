@@ -269,7 +269,21 @@ pub async fn start(config: ServiceConfig, deps: Deps) -> Result<RunningService, 
         let core_lines = core_lines.clone();
         let corelog = corelog.clone();
         let clock = deps.clock.clone();
+        let events = events.clone();
+        let store = Arc::downgrade(&store);
         Arc::new(move |raw: &str| {
+            if let Some((tag, login_refused)) = crate::corelines::openvpn_ended(raw)
+                && let Some(view) = qz_config::line_id_of_tag(tag)
+                    .and_then(|id| qz_node::NodeId::parse(id).ok())
+                    .and_then(|id| store.upgrade()?.line(&id))
+            {
+                let _ = events.write(
+                    crate::activity::kinds::OPENVPN,
+                    &crate::text::openvpn_ended(view.name(), login_refused),
+                    None,
+                    EventLevel::Warn,
+                );
+            }
             let ms = clock.now().unix_millis();
             core_lines.add(
                 raw,

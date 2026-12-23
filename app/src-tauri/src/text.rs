@@ -11,6 +11,7 @@ pub const MENU_STOPPING: &str = "正在断开…";
 // Why a line in the tray submenu is greyed out.
 pub const LINE_UNUSABLE: &str = "不可用";
 pub const LINE_MISSING_SECRET: &str = "不可用 · 缺少密码";
+pub const LINE_MISSING_LOGIN: &str = "不可用 · 还没填账号密码";
 pub const LINE_INVALID_PARAMETERS: &str = "不可用 · 参数已失效";
 pub const MENU_LINES: &str = "线路";
 pub const MENU_LINES_EMPTY: &str = "还没有线路";

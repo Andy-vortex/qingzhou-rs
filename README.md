@@ -16,7 +16,7 @@ The interface is in Simplified Chinese.
 ### Features
 
 - **Split routing.** Overseas sites go through the selected line; mainland sites (by a bundled mainland site list) and the local network connect directly.
-- **Importing lines.** Share links (`ss`, `trojan`, `vless`, `vmess`, `hysteria2`, `tuic`), files (WireGuard `.conf`, sing-box `.json`, Clash `.yaml`, exported subscription `.txt`) and `https://` subscription addresses, which are updated automatically (every 12 hours by default). Only the line parameters are taken; rules, DNS and routing settings that come with a subscription are dropped. A preview shows what will be imported, and lines that skip certificate checks need an extra confirmation.
+- **Importing lines.** Share links (`ss`, `trojan`, `vless`, `vmess`, `hysteria2`, `tuic`, `anytls`), files (OpenVPN `.ovpn`, WireGuard `.conf`, sing-box `.json`, Clash `.yaml`, exported subscription `.txt`) and `https://` subscription addresses, which are updated automatically (every 12 hours by default). Only the line parameters are taken; rules, DNS and routing settings that come with a subscription are dropped. A preview shows what will be imported, and lines that skip certificate checks need an extra confirmation.
 - **Exit checks.** After connecting, and every 2 minutes while connected, Qingzhou checks that name lookups go through Qingzhou, what the overseas exit IP is, that browsing by domain name leaves through the same exit, that the exit IP is the one this line should have, and that mainland sites stay direct.
 - **Three ways to judge a line's exit IP.** Remember the first exit IP seen (the default; a change is accepted and reported), a fixed list of addresses or ranges, or follow a domain name (for example a dynamic DNS name), plus a "the server is only a relay" option that flags traffic stopping at the relay.
 - **Clear warnings.** If overseas sites may be using your real IP, or the exit is not the expected one, the main window, the tray icon and a small alert window all say so. If the network core exits unexpectedly, Qingzhou reconnects automatically and shows the countdown meanwhile.
@@ -132,7 +132,7 @@ The code of this project was written mainly with the help of an AI coding assist
 ### 主要功能
 
 - **分流。** 海外网站走选中的线路；国内网站（按自带的国内网站名单）和局域网直连。
-- **导入线路。** 支持分享链接（`ss`、`trojan`、`vless`、`vmess`、`hysteria2`、`tuic`）、文件（WireGuard 的 `.conf`、sing-box 的 `.json`、Clash 的 `.yaml`、订阅导出的 `.txt`）和 `https://` 订阅地址；订阅自动更新（默认每 12 小时一次）。只取线路参数，订阅自带的规则、DNS、路由设置一律不要。导入前有预览，要求跳过证书校验的线路需要再确认一次。
+- **导入线路。** 支持分享链接（`ss`、`trojan`、`vless`、`vmess`、`hysteria2`、`tuic`、`anytls`）、文件（OpenVPN 的 `.ovpn`、WireGuard 的 `.conf`、sing-box 的 `.json`、Clash 的 `.yaml`、订阅导出的 `.txt`）和 `https://` 订阅地址；订阅自动更新（默认每 12 小时一次）。只取线路参数，订阅自带的规则、DNS、路由设置一律不要。导入前有预览，要求跳过证书校验的线路需要再确认一次。
 - **出口核对。** 连上后、以及连接期间每 2 分钟，检查一遍：查网址是否经过轻舟、海外出口 IP 是什么、按域名访问是否从同一个出口出去、出口 IP 是不是这条线路应有的、国内网站是否仍然直连。
 - **三种核对出口 IP 的方式。** 自动记住第一次看到的出口 IP（默认；变了就自动接受并提示）、固定的地址或网段、跟随某个域名（比如动态域名）；另有“服务器只是中转”的选项，流量停在中转服务器时会报出来。
 - **醒目的提醒。** 海外网站可能在用你的真实 IP、或者出口不是预期的那个时，主窗口、托盘图标和提醒小窗都会告诉你。网络核心意外退出时自动重连，期间显示倒计时。

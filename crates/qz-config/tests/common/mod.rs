@@ -620,8 +620,45 @@ pub fn samples() -> Vec<Sample> {
             ),
             None,
         ),
+        sample(
+            "anytls",
+            "exit-anytls",
+            "anytls://fake-password-0123456789@203.0.113.35:8443/?sni=any.example.com&fp=chrome#any".to_owned(),
+            Some("203.0.113.35"),
+        ),
+        sample(
+            "openvpn-certificate-login-tls-crypt",
+            "exit-ovpn",
+            qz_node::samples::openvpn_profile(&[], OVPN_LOGIN),
+            Some("203.0.113.36"),
+        ),
+        sample(
+            "openvpn-login-only-tcp",
+            "exit-ovpn-tcp",
+            qz_node::samples::openvpn_profile(
+                &["cert", "key"],
+                &format!(
+                    "proto tcp\ncipher AES-128-CBC\ncomp-lzo no\nverify-x509-name vpn name\n{OVPN_LOGIN}"
+                ),
+            ),
+            Some("203.0.113.37"),
+        ),
+        sample(
+            "openvpn-certificate-tls-crypt-v2",
+            "exit-ovpn-v2",
+            qz_node::samples::openvpn_profile(
+                &["tls-crypt"],
+                &format!(
+                    "<tls-crypt-v2>\n{}</tls-crypt-v2>\n",
+                    qz_node::samples::OPENVPN_CRYPT_V2_KEY
+                ),
+            ),
+            Some("203.0.113.38"),
+        ),
     ]
 }
+
+const OVPN_LOGIN: &str = "<auth-user-pass>\nfake-user\nfake-password\n</auth-user-pass>\n";
 
 /// The node module's node for a sample.
 pub fn sample_node(s: &Sample) -> qz_node::Node {

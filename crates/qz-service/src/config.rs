@@ -97,6 +97,10 @@ pub struct ServiceConfig {
     pub port_notice_ttl: Duration,
     /// Time limit for resolving all server names before connecting.
     pub resolve_timeout: Duration,
+    /// How long an exit check through an OpenVPN line keeps trying while nothing answers: its
+    /// tunnel comes up a few seconds after the core started. Well below the session's own limit
+    /// for one check (60 seconds).
+    pub openvpn_patience: Duration,
     /// Time limit for each system check before connecting (another sing-box, another VPN):
     /// 4 seconds. A check that takes longer counts as "cannot tell" and does not hold up the
     /// connection.
@@ -171,6 +175,7 @@ impl ServiceConfig {
             stop_wait: Duration::from_secs(30),
             port_notice_ttl: Duration::from_secs(30 * 60),
             resolve_timeout: Duration::from_secs(8),
+            openvpn_patience: Duration::from_secs(15),
             system_check_timeout: Duration::from_secs(4),
             flush_dns_timeout: Duration::from_secs(8),
             boot_tolerance: Duration::from_secs(60),

@@ -253,6 +253,12 @@ pub fn body_from_node(node: &Node) -> LineBody {
             }
             obj(e)
         }
+        NodeSpec::AnyTls(a) => {
+            let mut e = head("anytls", tag, &a.server);
+            e.push(("password", s(a.password.expose())));
+            e.push(("tls", tls_json(&a.tls)));
+            obj(e)
+        }
         NodeSpec::Hysteria2(h) => {
             // `server_port` is always written: with port hopping the model keeps it apart from
             // the ranges, and the importer reads both.
@@ -326,6 +332,13 @@ pub fn body_from_node(node: &Node) -> LineBody {
                 ("peers", Value::Array(vec![obj(peer)])),
             ])
         }
+        // The generator writes this one from the model alone, so it reads back unchanged. A line
+        // checked when it was stored always has readable keys; an empty object is refused on
+        // reading.
+        NodeSpec::OpenVpn(o) => {
+            qz_node::openvpn_endpoint(o, tag, &o.server.host.to_config_string())
+                .unwrap_or_else(|| obj(Vec::new()))
+        }
     };
     LineBody::Outbound(outbound)
 }
@@ -383,7 +396,7 @@ pub fn draft_and_notices_from_line(
                 return Err(too_large());
             }
             let section = match v.get("type").and_then(Value::as_str) {
-                Some("wireguard") => "endpoints",
+                Some("wireguard" | "openvpn-client") => "endpoints",
                 _ => "outbounds",
             };
             let mut wrapper = obj(vec![(section, Value::Array(vec![v.clone()]))]);

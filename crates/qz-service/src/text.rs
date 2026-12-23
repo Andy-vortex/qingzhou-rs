@@ -18,6 +18,27 @@ pub const LINE_IN_USE: &str = "这条线路正在使用，请先断开或切换�
 pub const SUBSCRIPTION_IN_USE: &str = "这个订阅里有线路正在使用，请先断开或切换到其他线路再删除。";
 /// Error: the line cannot be used.
 pub const LINE_UNUSABLE: &str = "这条线路缺少密钥或参数无效，请重新导入后再用。";
+/// Error: the chosen line asks for a user name and password that are not filled in.
+pub const LINE_NEEDS_LOGIN: &str =
+    "这条线路还没有填账号密码，请先在“线路”页打开它的参数，填好后再用。";
+
+/// Why a stored line cannot be used.
+pub fn line_unusable(status: &qz_store::LineStatus) -> &'static str {
+    match status {
+        qz_store::LineStatus::MissingLogin => LINE_NEEDS_LOGIN,
+        _ => LINE_UNUSABLE,
+    }
+}
+
+/// Event: the server ended an OpenVPN line for good; the core does not try again by itself.
+pub fn openvpn_ended(line: &str, login_refused: bool) -> String {
+    if login_refused {
+        format!("OpenVPN 线路“{line}”登录失败，服务器没有接受账号密码（或证书）。请核对后重新连接")
+    } else {
+        format!("OpenVPN 线路“{line}”已停止，不会自动重试，需要重新连接。详情见核心日志")
+    }
+}
+
 /// Error: a preview entry cannot be imported.
 pub const ENTRY_NOT_IMPORTABLE: &str = "这一条导入不了。";
 /// Import failure: certificate check off and not confirmed.

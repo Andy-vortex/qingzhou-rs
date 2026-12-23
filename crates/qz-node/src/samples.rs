@@ -37,6 +37,33 @@ const SS_KEY_256: &str = "dGVzdC1vbmx5LWZha2Utc3MyMDIyLWtleS0yNTYtMDE=";
 const REALITY_PBK: &str = "dGVzdC1vbmx5LWZha2UtcmVhbGl0eS1wdWJrZXktMDQ";
 const PIN: &str = "dGVzdC1vbmx5LWZha2Utc3BraS1zaGEyNTYtcGluMDU=";
 
+/// An OpenVPN profile with a client certificate and `tls-crypt`. The keys are test-only.
+pub const OPENVPN_PROFILE: &str = include_str!("samples_data/openvpn.ovpn");
+/// A `tls-crypt-v2` client key. Test-only.
+pub const OPENVPN_CRYPT_V2_KEY: &str = include_str!("samples_data/openvpn-tls-crypt-v2-key.txt");
+
+/// [`OPENVPN_PROFILE`] without the inline blocks `tags`, followed by `added`.
+pub fn openvpn_profile(tags: &[&str], added: &str) -> String {
+    let mut out = String::new();
+    let mut skipping: Option<String> = None;
+    for line in OPENVPN_PROFILE.lines() {
+        if let Some(end) = &skipping {
+            if line == end {
+                skipping = None;
+            }
+            continue;
+        }
+        if let Some(tag) = tags.iter().find(|t| line == format!("<{t}>")) {
+            skipping = Some(format!("</{tag}>"));
+            continue;
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    out.push_str(added);
+    out
+}
+
 fn sources() -> Vec<(&'static str, String)> {
     let b64 = |s: &str| base64::engine::general_purpose::STANDARD.encode(s);
     let b64url = |s: &str| base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(s);
@@ -123,6 +150,16 @@ fn sources() -> Vec<(&'static str, String)> {
             format!("trojan://{PASSWORD}@203.0.113.40:443?allowInsecure=1#trojan-insecure"),
         ),
         (
+            "anytls-link",
+            format!("anytls://{PASSWORD}@203.0.113.45:8443/?sni=any.example.com&fp=chrome#anytls"),
+        ),
+        (
+            "anytls-clash-insecure",
+            format!(
+                "proxies:\n  - name: any\n    type: anytls\n    server: 203.0.113.46\n    port: 443\n    password: {PASSWORD}\n    client-fingerprint: firefox\n    udp: true\n    idle-session-timeout: 30\n    alpn: [h2, http/1.1]\n    skip-cert-verify: true\n"
+            ),
+        ),
+        (
             "hysteria2-salamander",
             format!(
                 "hysteria2://{PASSWORD}@203.0.113.5:443/?sni=hy.example.com&obfs=salamander&obfs-password=fake-obfs-password#hy2"
@@ -168,7 +205,41 @@ fn sources() -> Vec<(&'static str, String)> {
                 "[Interface]\nPrivateKey = {WG_PRIVATE}\nAddress = 10.1.0.2/32\nMTU = 1420\n[Peer]\nPublicKey = {WG_PUBLIC}\nPresharedKey = {WG_PSK}\nEndpoint = wg.example.com:51820\n"
             ),
         ),
+        (
+            "openvpn-cert-login-tls-crypt",
+            openvpn_profile(
+                &[],
+                &format!("<auth-user-pass>\nfake-user\n{PASSWORD}\n</auth-user-pass>\n"),
+            ),
+        ),
+        (
+            "openvpn-login-tls-auth-tcp",
+            openvpn_profile(
+                &["cert", "key", "tls-crypt"],
+                &format!(
+                    "proto tcp-client\nremote 203.0.113.60 443\ncipher AES-128-CBC\ncomp-lzo no\nkey-direction 1\nverify-x509-name vpn-server name\n<auth-user-pass>\nfake-user\n{PASSWORD}\n</auth-user-pass>\n<tls-auth>\n{}\n</tls-auth>\n",
+                    static_key()
+                ),
+            ),
+        ),
+        (
+            "openvpn-cert-tls-crypt-v2",
+            openvpn_profile(
+                &["tls-crypt"],
+                &format!(
+                    "compress lz4-v2\n<tls-crypt-v2>\n{OPENVPN_CRYPT_V2_KEY}</tls-crypt-v2>\n"
+                ),
+            ),
+        ),
     ]
+}
+
+/// The static key of [`OPENVPN_PROFILE`].
+fn static_key() -> &'static str {
+    OPENVPN_PROFILE
+        .split_once("<tls-crypt>\n")
+        .and_then(|(_, r)| r.split_once("\n</tls-crypt>"))
+        .map_or("", |(k, _)| k)
 }
 
 /// Every sample. Domain-server samples appear twice: as written (server still to resolve) and
@@ -223,6 +294,9 @@ fn resolved_name(name: &str) -> &'static str {
         "trojan-pinned-ws" => "trojan-pinned-ws-resolved",
         "hysteria2-hopping-gecko" => "hysteria2-hopping-gecko-resolved",
         "wireguard-conf-psk" => "wireguard-conf-psk-resolved",
+        "openvpn-cert-login-tls-crypt" => "openvpn-cert-login-tls-crypt-resolved",
+        "openvpn-login-tls-auth-tcp" => "openvpn-login-tls-auth-tcp-resolved",
+        "openvpn-cert-tls-crypt-v2" => "openvpn-cert-tls-crypt-v2-resolved",
         _ => "resolved",
     }
 }
@@ -264,9 +338,11 @@ mod tests {
             "vmess",
             "vless",
             "trojan",
+            "anytls",
             "hysteria2",
             "tuic",
             "wireguard",
+            "openvpn-client",
         ] {
             assert!(types.contains(t), "{t}");
         }

@@ -10,6 +10,7 @@ mod build;
 mod clash;
 mod edit;
 mod links;
+mod ovpn;
 mod reader;
 mod singbox;
 mod uri;
@@ -375,6 +376,15 @@ fn dispatch(
         let format = singbox::import_json(trimmed, options, wrapped, sink);
         return (format, wrapped);
     }
+    if ovpn::looks_like_openvpn(trimmed) {
+        let ctx = Ctx {
+            options,
+            format: SourceFormat::OpenVpnConf,
+            base64_wrapped: wrapped,
+        };
+        sink.push(ovpn::parse(trimmed, &ctx));
+        return (Some(SourceFormat::OpenVpnConf), wrapped);
+    }
     if links::looks_like_links(trimmed) {
         if let Some(url) = links::single_subscription_url(trimmed) {
             sink.notice(Notice::new(
@@ -413,7 +423,7 @@ fn dispatch(
     }
     sink.push(Err(ImportFailure {
         kind: FailureKind::UnknownFormat,
-        message: "认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件。".to_owned(),
+        message: "认不出这是什么内容。能导入的有：分享链接、base64 订阅内容、sing-box 配置 JSON、SIP008 JSON、Clash/Mihomo YAML、WireGuard 配置文件、OpenVPN 配置文件（.ovpn）。".to_owned(),
         excerpt: format!("{} 字节", text.len()),
     }));
     (None, wrapped)
