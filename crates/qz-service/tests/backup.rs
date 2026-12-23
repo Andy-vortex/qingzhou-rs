@@ -578,6 +578,8 @@ async fn unreadable_backups_and_wrong_moments_are_refused() {
 async fn connecting_while_a_restore_is_written_is_answered_busy() {
     let slow = Arc::new(AtomicBool::new(false));
     let s = slow.clone();
+    let writing = Arc::new(AtomicBool::new(false));
+    let w = writing.clone();
     let a = Harness::start().await;
     let mut ca = a.client().await;
     ca.import_text(&format!("{}\n{}", link_one(), link_two()))
@@ -588,6 +590,7 @@ async fn connecting_while_a_restore_is_written_is_answered_busy() {
     let b = Harness::start_with(move |cfg| {
         cfg.restore_fault = Some(qz_service::RestoreFault(Arc::new(move |_step: &str| {
             if s.load(Ordering::SeqCst) {
+                w.store(true, Ordering::SeqCst);
                 std::thread::sleep(Duration::from_millis(300));
             }
             false
@@ -595,14 +598,19 @@ async fn connecting_while_a_restore_is_written_is_answered_busy() {
     })
     .await;
     let mut cb = b.client().await;
+    let mut other = b.client().await;
     let (id, _) = ready(preview(&mut cb, &file, None).await.unwrap());
     slow.store(true, Ordering::SeqCst);
     let restoring = tokio::spawn(async move {
         let r = confirm(&mut cb, id).await;
         (cb, r)
     });
-    tokio::time::sleep(Duration::from_millis(400)).await;
-    let mut other = b.client().await;
+    // Each step of the restore takes at least 300 ms from here on.
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !writing.load(Ordering::SeqCst) {
+        assert!(Instant::now() < deadline, "the restore did not start");
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
     let started = Instant::now();
     let e = other.request(Request::Connect).await.unwrap_err();
     assert!(started.elapsed() < Duration::from_millis(250));
