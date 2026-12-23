@@ -60,8 +60,12 @@ jobs:
           $env:QZ_SING_BOX = $core
           $env:QZ_TEST_SINGBOX = $core
           $env:QZ_RULES_DIR = "$dir\rules"
-          cargo test --workspace --locked --no-fail-fast
-          exit $LASTEXITCODE
+          cargo test --workspace --exclude qz-winsvc --locked --no-fail-fast
+          $others = $LASTEXITCODE
+          cargo test -p qz-winsvc --doc --locked
+          $docs = $LASTEXITCODE
+          ./.github/test-as-standard-user.ps1 -Package qz-winsvc
+          if ($others -ne 0 -or $docs -ne 0) { exit 1 }
 
   installer:
     runs-on: windows-latest
